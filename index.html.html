@@ -1,0 +1,3702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Viewport & Metadata for Responsive 2D Experience -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RED CINEMA — Official Cinema &amp; Ticket Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- =========================================================================
+       CSS3 DESIGN SYSTEM (css/style.css architecture)
+       Dominant Palette:
+       - Deep Black:    #080808
+       - Dark Charcoal: #151515
+       - Cinema Red:    #E50914
+       - Dark Red:      #A00000
+       - White:         #FFFFFF
+       - Light Gray:    #BDBDBD
+       Strictly 2D layout, smooth 2D transitions, zero 3D transforms.
+       ========================================================================= -->
+  <style>
+    :root {
+      --bg-black: #080808;
+      --bg-charcoal: #151515;
+      --bg-surface: #1c1c1c;
+      --bg-elevated: #222222;
+      --red-primary: #E50914;
+      --red-dark: #A00000;
+      --red-glow: rgba(229, 9, 20, 0.36);
+      --red-soft: rgba(229, 9, 20, 0.14);
+      --text-white: #FFFFFF;
+      --text-gray: #BDBDBD;
+      --text-muted: #8c8c8c;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-red: rgba(229, 9, 20, 0.45);
+
+      /* Exact Seat State Colors */
+      --seat-available: #1E8E3E;
+      --seat-booked: #E50914;
+      --seat-selected: #F5C518;
+      --seat-unavailable: #555555;
+      --seat-vip: #8E24AA;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --transition-fast: 0.2s ease;
+      --transition-med: 0.3s ease;
+      --max-width: 1380px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-black);
+      color: var(--text-white);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-white);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 36px;
+      }
+    }
+
+    /* =========================================================================
+       NAVIGATION BAR
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(8, 8, 8, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 74px;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+      color: var(--text-white);
+      padding: 6px 4px;
+      transition: opacity var(--transition-fast);
+    }
+
+    .brand-logo:hover {
+      opacity: 0.92;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--red-primary), var(--red-dark));
+      color: var(--text-white);
+      font-size: 0.85rem;
+      font-weight: 900;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 0 14px var(--red-glow);
+    }
+
+    .brand-wordmark span {
+      color: var(--red-primary);
+    }
+
+    .nav-menu {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      position: relative;
+      padding: 9px 13px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-gray);
+      border-radius: var(--radius-sm);
+      transition: color var(--transition-fast), background-color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--text-white);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-link.active {
+      color: var(--text-white);
+      background-color: var(--red-soft);
+    }
+
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 13px;
+      right: 13px;
+      bottom: 2px;
+      height: 2px;
+      background: var(--red-primary);
+      border-radius: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .booking-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-gray);
+      transition: border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .booking-pill:hover {
+      border-color: var(--red-primary);
+      color: var(--text-white);
+    }
+
+    .booking-pill-count {
+      background: var(--red-primary);
+      color: var(--text-white);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .mobile-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-white);
+      font-size: 1.25rem;
+    }
+
+    @media (min-width: 1024px) {
+      .nav-menu {
+        display: flex;
+      }
+      .mobile-toggle {
+        display: none;
+      }
+    }
+
+    /* Mobile Drawer Navigation */
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 20px 20px;
+      background-color: var(--bg-charcoal);
+      border-bottom: 1px solid var(--border-red);
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer .nav-link {
+      padding: 12px 14px;
+      font-size: 1rem;
+    }
+
+    /* =========================================================================
+       BUTTONS & BADGES
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red-primary), var(--red-dark));
+      color: var(--text-white);
+      box-shadow: 0 4px 16px var(--red-glow);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #f40b18, var(--red-primary));
+      box-shadow: 0 6px 22px rgba(229, 9, 20, 0.52);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-charcoal);
+      color: var(--text-white);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--red-primary);
+      background-color: var(--bg-surface);
+    }
+
+    .btn-outline-red {
+      background-color: transparent;
+      color: var(--text-white);
+      border: 1px solid var(--red-primary);
+    }
+
+    .btn-outline-red:hover {
+      background-color: var(--red-primary);
+      color: var(--text-white);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.84rem;
+    }
+
+    .btn-lg {
+      padding: 14px 26px;
+      font-size: 1rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-gray);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tag-red {
+      background-color: var(--red-soft);
+      color: #ff5961;
+      border-color: var(--border-red);
+    }
+
+    .tag-rating {
+      background-color: rgba(245, 197, 24, 0.14);
+      color: #ffd54f;
+      border-color: rgba(245, 197, 24, 0.35);
+    }
+
+    /* =========================================================================
+       VIEW SYSTEM & SECTION HEADERS
+       ========================================================================= */
+    .main-content {
+      flex: 1;
+      padding-bottom: 64px;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.28s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-block {
+      padding: 44px 0 12px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-bar {
+      width: 4px;
+      height: 28px;
+      background: linear-gradient(180deg, var(--red-primary), var(--red-dark));
+      border-radius: 4px;
+      box-shadow: 0 0 10px var(--red-glow);
+    }
+
+    .section-title {
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      color: var(--text-gray);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .view-all-link {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--red-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .view-all-link:hover {
+      background-color: var(--red-soft);
+      color: #ff4b55;
+    }
+
+    /* =========================================================================
+       HERO SECTION (2D CINEMATIC BANNER)
+       ========================================================================= */
+    .hero-banner {
+      position: relative;
+      min-height: 520px;
+      max-height: 640px;
+      background-color: var(--bg-charcoal);
+      border-bottom: 1px solid var(--border-red);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    @media (min-width: 768px) {
+      .hero-banner {
+        min-height: 560px;
+        align-items: center;
+      }
+    }
+
+    .hero-backdrop-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      z-index: 1;
+      transition: opacity var(--transition-med);
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(90deg, rgba(8, 8, 8, 0.96) 0%, rgba(8, 8, 8, 0.82) 48%, rgba(8, 8, 8, 0.28) 100%),
+        linear-gradient(0deg, rgba(8, 8, 8, 0.98) 0%, rgba(8, 8, 8, 0.2) 55%, rgba(8, 8, 8, 0.45) 100%);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      padding: 44px 0;
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (min-width: 900px) {
+      .hero-layout {
+        grid-template-columns: 1.45fr 0.55fr;
+      }
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 5vw, 3.65rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .hero-desc {
+      max-width: 620px;
+      color: var(--text-gray);
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .hero-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-slide-btn {
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      background-color: rgba(21, 21, 21, 0.88);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-gray);
+      transition: all var(--transition-fast);
+    }
+
+    .hero-slide-btn.active,
+    .hero-slide-btn:hover {
+      background-color: var(--red-primary);
+      border-color: var(--red-primary);
+      color: var(--text-white);
+    }
+
+    .hero-poster-card {
+      display: none;
+      max-width: 270px;
+      margin-left: auto;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid var(--border-red);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 0 0 20px var(--red-glow);
+      background-color: var(--bg-charcoal);
+    }
+
+    @media (min-width: 900px) {
+      .hero-poster-card {
+        display: block;
+      }
+    }
+
+    .hero-poster-card img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+    }
+
+    /* =========================================================================
+       MOVIE CARDS & GRIDS
+       ========================================================================= */
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 22px;
+    }
+
+    @media (min-width: 560px) {
+      .movies-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .movies-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .movies-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .movie-card {
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-red);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(229, 9, 20, 0.18);
+    }
+
+    .poster-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background-color: #101010;
+      overflow: hidden;
+    }
+
+    .poster-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition-med);
+    }
+
+    .movie-card:hover .poster-frame img {
+      transform: scale(1.03);
+    }
+
+    .poster-badge-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .score-pill {
+      background-color: rgba(8, 8, 8, 0.88);
+      border: 1px solid rgba(245, 197, 24, 0.45);
+      color: #ffd54f;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .age-pill {
+      background-color: rgba(229, 9, 20, 0.9);
+      color: var(--text-white);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .movie-card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .movie-card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text-white);
+    }
+
+    .movie-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-gray);
+    }
+
+    .movie-synopsis {
+      font-size: 0.86rem;
+      color: var(--text-gray);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .movie-card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* =========================================================================
+       FILTER BAR (MOVIES VIEW)
+       ========================================================================= */
+    .filter-panel {
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 26px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .filter-panel {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .filter-panel {
+        grid-template-columns: 2fr repeat(4, 1fr) auto;
+        align-items: end;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-gray);
+      letter-spacing: 0.02em;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: var(--bg-black);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-sm);
+      color: var(--text-white);
+      font-size: 0.9rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--red-primary);
+      box-shadow: 0 0 0 2px var(--red-soft);
+    }
+
+    /* =========================================================================
+       MOVIE DETAILS VIEW
+       ========================================================================= */
+    .details-hero {
+      position: relative;
+      min-height: 360px;
+      background-color: var(--bg-charcoal);
+      border-bottom: 1px solid var(--border-red);
+      overflow: hidden;
+    }
+
+    .details-hero img {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    .details-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(8, 8, 8, 1) 0%, rgba(8, 8, 8, 0.65) 55%, rgba(8, 8, 8, 0.35) 100%);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      margin-top: -120px;
+      position: relative;
+      z-index: 4;
+    }
+
+    @media (min-width: 860px) {
+      .details-grid {
+        grid-template-columns: 300px 1fr;
+        gap: 36px;
+      }
+    }
+
+    .details-poster {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid var(--border-red);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85);
+      background-color: var(--bg-charcoal);
+      max-width: 320px;
+    }
+
+    .details-poster img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+    }
+
+    .details-card {
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-top: 18px;
+    }
+
+    .info-dl {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .info-item dt {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .info-item dd {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-white);
+    }
+
+    .showtime-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .showtime-btn {
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-black);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-white);
+      transition: all var(--transition-fast);
+    }
+
+    .showtime-btn:hover,
+    .showtime-btn.selected {
+      background-color: var(--red-primary);
+      border-color: var(--red-primary);
+      box-shadow: 0 0 12px var(--red-glow);
+    }
+
+    /* =========================================================================
+       CINEMA SEAT SELECTION (2D LAYOUT)
+       ========================================================================= */
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 26px;
+      align-items: start;
+    }
+
+    @media (min-width: 1080px) {
+      .booking-layout {
+        grid-template-columns: 1.55fr 1fr;
+      }
+    }
+
+    .cinema-stage-box {
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 22px;
+    }
+
+    .screen-bar {
+      text-align: center;
+      padding: 10px 16px;
+      margin: 0 auto 26px;
+      max-width: 540px;
+      background: linear-gradient(180deg, rgba(229, 9, 20, 0.35), rgba(229, 9, 20, 0.05));
+      border-top: 4px solid var(--red-primary);
+      border-radius: 0 0 14px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-white);
+      box-shadow: 0 6px 20px rgba(229, 9, 20, 0.22);
+    }
+
+    .seat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding: 12px;
+      background-color: var(--bg-black);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-gray);
+    }
+
+    .legend-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+
+    .seat-map-scroll {
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+
+    .seat-rows-container {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 460px;
+      align-items: center;
+    }
+
+    .seat-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .row-label {
+      width: 24px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-gray);
+      text-align: center;
+    }
+
+    .seat-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px 6px 10px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    @media (min-width: 640px) {
+      .seat-btn {
+        width: 38px;
+        height: 36px;
+        font-size: 0.76rem;
+      }
+    }
+
+    .seat-aisle-gap {
+      width: 14px;
+    }
+
+    .seat-available {
+      background-color: var(--seat-available);
+    }
+    .seat-available:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 10px rgba(30, 142, 62, 0.65);
+    }
+
+    .seat-vip {
+      background-color: var(--seat-vip);
+    }
+    .seat-vip:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 10px rgba(142, 36, 170, 0.65);
+    }
+
+    .seat-selected {
+      background-color: var(--seat-selected);
+      color: #080808;
+      border-color: #ffffff;
+      box-shadow: 0 0 12px rgba(245, 197, 24, 0.65);
+      transform: scale(1.06);
+    }
+
+    .seat-booked {
+      background-color: var(--seat-booked);
+      opacity: 0.78;
+      cursor: not-allowed;
+    }
+
+    .seat-unavailable {
+      background-color: var(--seat-unavailable);
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       BOOKING SUMMARY, CONFIRMATION & QR TICKET
+       ========================================================================= */
+    .summary-card {
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 22px;
+    }
+
+    .summary-movie-header {
+      display: flex;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .summary-movie-header img {
+      width: 68px;
+      height: 102px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-red);
+      flex-shrink: 0;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 0.9rem;
+      color: var(--text-gray);
+    }
+
+    .summary-line strong {
+      color: var(--text-white);
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border-red);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .summary-total span:last-child {
+      color: var(--red-primary);
+    }
+
+    .ticket-card {
+      background: linear-gradient(145deg, #191919, #101010);
+      border: 1px solid var(--red-primary);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 24px rgba(229, 9, 20, 0.16);
+    }
+
+    .ticket-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (min-width: 720px) {
+      .ticket-top {
+        grid-template-columns: 110px 1fr auto;
+      }
+    }
+
+    .ticket-poster {
+      width: 110px;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-red);
+    }
+
+    .qr-box {
+      background-color: #ffffff;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    /* =========================================================================
+       CINEMAS, ADMIN & TABLES
+       ========================================================================= */
+    .cards-3col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .cards-3col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .cards-3col {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--red-primary);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-gray);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--text-white);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 980px) {
+      .admin-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    table.data-table th {
+      background-color: var(--bg-elevated);
+      color: var(--text-gray);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* =========================================================================
+       TOAST NOTIFICATION & FOOTER
+       ========================================================================= */
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    .toast-msg {
+      background-color: var(--bg-charcoal);
+      border: 1px solid var(--red-primary);
+      border-left: 5px solid var(--red-primary);
+      color: var(--text-white);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .site-footer {
+      background-color: var(--bg-charcoal);
+      border-top: 1px solid var(--border-red);
+      padding: 40px 0 28px;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-grid {
+        grid-template-columns: 1.5fr 1fr 1fr;
+      }
+    }
+
+    .footer-bottom {
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      background-color: var(--bg-charcoal);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-gray);
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       HEADER & NAVIGATION BAR
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-logo" data-nav="home" aria-label="RED CINEMA Home">
+        <span class="brand-badge">RED</span>
+        <span class="brand-wordmark">CINEMA<span>.</span></span>
+      </a>
+
+      <nav class="nav-menu" aria-label="Primary Navigation">
+        <button class="nav-link active" data-nav="home">Home</button>
+        <button class="nav-link" data-nav="movies">Movies</button>
+        <button class="nav-link" data-nav="coming-soon">Coming Soon</button>
+        <button class="nav-link" data-nav="cinemas">Cinemas</button>
+        <button class="nav-link" data-nav="my-bookings">My Bookings</button>
+        <button class="nav-link" data-nav="admin">Admin</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="booking-pill" data-nav="my-bookings" title="View Saved Bookings">
+          <span>Tickets</span>
+          <span class="booking-pill-count" id="navBookingCount">0</span>
+        </button>
+        <button class="btn btn-primary btn-sm" data-nav="booking">Book Now</button>
+        <button class="mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <button class="nav-link" data-nav="home">Home</button>
+      <button class="nav-link" data-nav="movies">Movies</button>
+      <button class="nav-link" data-nav="coming-soon">Coming Soon</button>
+      <button class="nav-link" data-nav="cinemas">Cinemas &amp; Contact</button>
+      <button class="nav-link" data-nav="my-bookings">My Bookings</button>
+      <button class="nav-link" data-nav="admin">Admin Dashboard</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- =======================================================================
+         1. HOME VIEW
+         ======================================================================= -->
+    <section id="view-home" class="view-section active">
+      <div class="hero-banner" id="heroBanner">
+        <img id="heroBackdrop" class="hero-backdrop-img" src="" alt="Featured Movie Backdrop" />
+        <div class="hero-scrim"></div>
+        <div class="container hero-inner">
+          <div class="hero-layout">
+            <div>
+              <div class="hero-meta-row" id="heroMeta"></div>
+              <h1 class="hero-title" id="heroTitle">Loading Featured Film...</h1>
+              <p class="hero-desc" id="heroDescription"></p>
+              <div class="hero-cta-group">
+                <button class="btn btn-primary btn-lg" id="heroBookBtn">Book Now</button>
+                <button class="btn btn-secondary btn-lg" id="heroDetailsBtn">View Details</button>
+              </div>
+              <div class="hero-switcher" id="heroSlideButtons" aria-label="Featured Movies"></div>
+            </div>
+            <div class="hero-poster-card">
+              <img id="heroPoster" src="" alt="Featured Movie Poster" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Now Showing Strip -->
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h2 class="section-title">Now Showing</h2>
+              <p class="section-subtitle">Experience premier theatrical releases in RED CINEMA auditoriums</p>
+            </div>
+          </div>
+          <button class="view-all-link" data-nav="movies">All Movies →</button>
+        </div>
+        <div class="movies-grid" id="homeNowShowingGrid"></div>
+      </div>
+
+      <!-- Popular Movies Strip -->
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h2 class="section-title">Popular Movies</h2>
+              <p class="section-subtitle">Top-rated audience favorites and critically acclaimed blockbusters</p>
+            </div>
+          </div>
+          <button class="view-all-link" data-nav="movies">Explore Catalog →</button>
+        </div>
+        <div class="movies-grid" id="homePopularGrid"></div>
+      </div>
+
+      <!-- Coming Soon Strip -->
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h2 class="section-title">Coming Soon</h2>
+              <p class="section-subtitle">Upcoming releases arriving soon to RED CINEMA</p>
+            </div>
+          </div>
+          <button class="view-all-link" data-nav="coming-soon">Full Upcoming Lineup →</button>
+        </div>
+        <div class="movies-grid" id="homeComingSoonGrid"></div>
+      </div>
+
+      <!-- Cinema Locations Preview -->
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h2 class="section-title">Cinema Locations</h2>
+              <p class="section-subtitle">Laser projection, VIP lounges, and multi-channel surround sound</p>
+            </div>
+          </div>
+          <button class="view-all-link" data-nav="cinemas">All Cinemas &amp; Contact →</button>
+        </div>
+        <div class="cards-3col" id="homeCinemasGrid"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         2. NOW SHOWING (MOVIES CATALOG + SEARCH & FILTERS)
+         ======================================================================= -->
+    <section id="view-movies" class="view-section">
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h1 class="section-title">Now Showing Movies</h1>
+              <p class="section-subtitle">Search and filter current theatrical titles</p>
+            </div>
+          </div>
+          <span class="tag tag-red" id="moviesCountLabel">0 Movies</span>
+        </div>
+
+        <div class="filter-panel">
+          <div class="form-group">
+            <label class="form-label" for="filterSearch">Search Title or Keyword</label>
+            <input type="text" id="filterSearch" class="form-control" placeholder="e.g. Dune, Batman, Sci-Fi..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filterGenre">Genre</label>
+            <select id="filterGenre" class="form-control">
+              <option value="ALL">All Genres</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filterRating">Min Rating</label>
+            <select id="filterRating" class="form-control">
+              <option value="0">All Ratings</option>
+              <option value="7.5">7.5+ ★</option>
+              <option value="8.0">8.0+ ★</option>
+              <option value="8.5">8.5+ ★</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filterLanguage">Language</label>
+            <select id="filterLanguage" class="form-control">
+              <option value="ALL">All Languages</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filterDuration">Duration</label>
+            <select id="filterDuration" class="form-control">
+              <option value="ALL">Any Length</option>
+              <option value="SHORT">Under 120 min</option>
+              <option value="MEDIUM">120 – 150 min</option>
+              <option value="LONG">Over 150 min</option>
+            </select>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="resetFiltersBtn">Reset</button>
+        </div>
+
+        <div class="movies-grid" id="allMoviesGrid"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         3. MOVIE DETAILS VIEW
+         ======================================================================= -->
+    <section id="view-movie-details" class="view-section">
+      <div class="details-hero">
+        <img id="detailBackdrop" src="" alt="Movie Backdrop" />
+        <div class="details-hero-overlay"></div>
+      </div>
+      <div class="container">
+        <div class="details-grid">
+          <div>
+            <div class="details-poster">
+              <img id="detailPoster" src="" alt="Movie Poster" />
+            </div>
+          </div>
+          <div>
+            <div style="margin-bottom: 12px;">
+              <button class="btn btn-secondary btn-sm" data-nav="movies">← Back to Movies</button>
+            </div>
+            <div class="hero-meta-row" id="detailBadges"></div>
+            <h1 class="hero-title" id="detailTitle" style="font-size: clamp(1.8rem, 4vw, 2.8rem);"></h1>
+            <p class="hero-desc" id="detailSynopsis"></p>
+
+            <div class="details-card">
+              <h2 style="font-size: 1.05rem; font-weight: 800; color: var(--red-primary);">Production &amp; Credits</h2>
+              <dl class="info-dl">
+                <div class="info-item"><dt>Release Date</dt><dd id="detailRelease"></dd></div>
+                <div class="info-item"><dt>Genre</dt><dd id="detailGenre"></dd></div>
+                <div class="info-item"><dt>Duration</dt><dd id="detailDuration"></dd></div>
+                <div class="info-item"><dt>Language</dt><dd id="detailLanguage"></dd></div>
+                <div class="info-item"><dt>Director</dt><dd id="detailDirector"></dd></div>
+                <div class="info-item"><dt>Cast</dt><dd id="detailCast"></dd></div>
+              </dl>
+            </div>
+
+            <div class="details-card">
+              <h2 style="font-size: 1.05rem; font-weight: 800; color: var(--red-primary);">Available Cinemas &amp; Showtimes</h2>
+              <div id="detailCinemasList" style="margin-top: 10px; color: var(--text-gray); font-size: 0.9rem;"></div>
+              <div class="showtime-chips" id="detailShowtimes"></div>
+              <div style="margin-top: 20px;">
+                <button class="btn btn-primary btn-lg" id="detailBookTicketsBtn">Book Tickets for This Movie</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         4. COMING SOON VIEW
+         ======================================================================= -->
+    <section id="view-coming-soon" class="view-section">
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h1 class="section-title">Coming Soon</h1>
+              <p class="section-subtitle">Upcoming releases, release dates, and official trailer links</p>
+            </div>
+          </div>
+        </div>
+        <div class="movies-grid" id="comingSoonGrid"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         5 & 6. INTEGRATED TICKET BOOKING + 2D CINEMA SEAT SELECTION VIEW
+         ======================================================================= -->
+    <section id="view-booking" class="view-section">
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h1 class="section-title">Ticket Booking &amp; Seat Selection</h1>
+              <p class="section-subtitle">1. Movie → 2. Cinema → 3. Date &amp; Showtime → 4. 2D Seats → 5. Checkout</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Steps 1-3: Selection Bar -->
+        <div class="filter-panel" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+          <div class="form-group">
+            <label class="form-label" for="bookingMovieSelect">1. Select Movie</label>
+            <select id="bookingMovieSelect" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bookingCinemaSelect">2. Select Cinema</label>
+            <select id="bookingCinemaSelect" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bookingDateSelect">3a. Select Date</label>
+            <input type="date" id="bookingDateSelect" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bookingShowtimeSelect">3b. Select Showtime</label>
+            <select id="bookingShowtimeSelect" class="form-control"></select>
+          </div>
+        </div>
+
+        <div class="booking-layout">
+          <!-- Step 4: 2D Cinema Seat Map -->
+          <div class="cinema-stage-box">
+            <div class="screen-bar">Cinema Screen</div>
+
+            <div class="seat-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background: #1E8E3E;"></span>Available ($14)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #8E24AA;"></span>VIP ($24)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #F5C518;"></span>Selected</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #E50914;"></span>Booked</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #555555;"></span>Unavailable</span>
+            </div>
+
+            <div class="seat-map-scroll">
+              <div class="seat-rows-container" id="seatMapContainer" role="grid" aria-label="Cinema Seat Map"></div>
+            </div>
+          </div>
+
+          <!-- Step 5 & 6: Live Summary, Customer Details & Demo Payment -->
+          <div class="summary-card">
+            <div class="summary-movie-header">
+              <img id="summaryPoster" src="" alt="Selected Movie Poster" />
+              <div>
+                <div class="tag tag-red" id="summaryHallTag">Hall 1</div>
+                <h2 id="summaryMovieTitle" style="font-size: 1.12rem; font-weight: 800; margin-top: 6px;"></h2>
+                <p id="summarySessionMeta" style="font-size: 0.82rem; color: var(--text-gray); margin-top: 4px;"></p>
+              </div>
+            </div>
+
+            <div class="summary-line">
+              <span>Selected Seats</span>
+              <strong id="summarySeatList">None</strong>
+            </div>
+            <div class="summary-line">
+              <span>Ticket Categories</span>
+              <strong id="summaryCategories">—</strong>
+            </div>
+            <div class="summary-line">
+              <span>Standard ($14) × <span id="summaryStdCount">0</span></span>
+              <strong id="summaryStdSubtotal">$0.00</strong>
+            </div>
+            <div class="summary-line">
+              <span>VIP ($24) × <span id="summaryVipCount">0</span></span>
+              <strong id="summaryVipSubtotal">$0.00</strong>
+            </div>
+            <div class="summary-total">
+              <span>Total Price</span>
+              <span id="summaryTotalPrice">$0.00</span>
+            </div>
+
+            <form id="bookingCheckoutForm" style="margin-top: 18px; display: flex; flex-direction: column; gap: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="custName">Full Name *</label>
+                <input type="text" id="custName" class="form-control" placeholder="Alex Morgan" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="custEmail">Email Address *</label>
+                <input type="email" id="custEmail" class="form-control" placeholder="alex@example.com" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="custPhone">Phone Number *</label>
+                <input type="tel" id="custPhone" class="form-control" placeholder="+1 (555) 234-5678" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="paymentMethod">Demo Payment Method</label>
+                <select id="paymentMethod" class="form-control">
+                  <option value="Demo Card •••• 4242">Demo Card •••• 4242 (Instant Demo)</option>
+                  <option value="Demo Apple/Google Pay">Demo Digital Wallet (Instant Demo)</option>
+                  <option value="Pay at Box Office (Demo)">Pay at Box Office (Reserved Demo)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 4px;">
+                Confirm &amp; Pay Tickets
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Instant Booking Confirmation & QR Ticket -->
+        <div id="bookingConfirmationPanel" style="margin-top: 30px;"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         7. MY BOOKINGS VIEW
+         ======================================================================= -->
+    <section id="view-my-bookings" class="view-section">
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h1 class="section-title">My Bookings</h1>
+              <p class="section-subtitle">Manage your tickets, inspect QR passes, and review payment status</p>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" data-nav="booking">+ Book New Tickets</button>
+        </div>
+        <div id="myBookingsList" style="display: flex; flex-direction: column; gap: 18px;"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         8. CINEMAS & CONTACT VIEW
+         ======================================================================= -->
+    <section id="view-cinemas" class="view-section">
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h1 class="section-title">RED CINEMA Locations</h1>
+              <p class="section-subtitle">Flagship auditoriums, Dolby Atmos sound, and VIP recliner seating</p>
+            </div>
+          </div>
+        </div>
+        <div class="cards-3col" id="allCinemasGrid"></div>
+
+        <div class="details-card" style="margin-top: 36px;">
+          <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 6px;">Contact RED CINEMA</h2>
+          <p style="color: var(--text-gray); font-size: 0.9rem; margin-bottom: 18px;">
+            Questions about group screenings, accessibility, or box office support? Send us a message.
+          </p>
+          <form id="contactForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="contactName">Your Name</label>
+              <input type="text" id="contactName" class="form-control" required placeholder="Jordan Lee" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contactEmail">Your Email</label>
+              <input type="email" id="contactEmail" class="form-control" required placeholder="jordan@example.com" />
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label" for="contactMessage">Message</label>
+              <textarea id="contactMessage" rows="3" class="form-control" required placeholder="How can our cinema team help you?"></textarea>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary">Send Message</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         9. ADMIN DASHBOARD VIEW
+         ======================================================================= -->
+    <section id="view-admin" class="view-section">
+      <div class="container section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <div>
+              <h1 class="section-title">RED CINEMA Admin Dashboard</h1>
+              <p class="section-subtitle">Manage catalog, showtimes, halls, seat states, TMDB sync, and bookings</p>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="adminResetDataBtn">Restore Default Data</button>
+        </div>
+
+        <!-- KPI Metrics -->
+        <div class="kpi-grid" id="adminKpiGrid"></div>
+
+        <!-- TMDB Live API Sync Bar -->
+        <div class="details-card" style="margin-bottom: 24px;">
+          <h2 style="font-size: 1.05rem; font-weight: 800; color: var(--red-primary); margin-bottom: 6px;">
+            TMDB Live API Integration (Optional Key)
+          </h2>
+          <p style="color: var(--text-gray); font-size: 0.85rem; margin-bottom: 12px;">
+            App uses verified TMDB poster/backdrop paths by default. Enter a TMDB v3 API key below to fetch live Now Playing &amp; Upcoming posters/backdrops.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <input type="text" id="tmdbApiKeyInput" class="form-control" style="max-width: 340px;" placeholder="Paste TMDB API Key (optional)" />
+            <button class="btn btn-primary btn-sm" id="syncTmdbBtn">Sync from TMDB</button>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <!-- Add / Edit Movie Form -->
+          <div class="details-card" style="margin-top: 0;">
+            <h2 id="adminMovieFormTitle" style="font-size: 1.08rem; font-weight: 800; margin-bottom: 12px;">
+              Add or Edit Movie
+            </h2>
+            <form id="adminMovieForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <input type="hidden" id="adminEditMovieId" />
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label" for="admTitle">Movie Title *</label>
+                <input type="text" id="admTitle" class="form-control" required placeholder="Movie Title" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admGenre">Genre *</label>
+                <input type="text" id="admGenre" class="form-control" required placeholder="Sci-Fi / Action" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admRating">Rating (0–10) *</label>
+                <input type="number" step="0.1" min="0" max="10" id="admRating" class="form-control" required value="8.4" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admDuration">Duration (min) *</label>
+                <input type="number" min="45" max="300" id="admDuration" class="form-control" required value="145" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admAgeRating">Age Rating</label>
+                <input type="text" id="admAgeRating" class="form-control" value="PG-13" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admLanguage">Language</label>
+                <input type="text" id="admLanguage" class="form-control" value="English" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admStatus">Status</label>
+                <select id="admStatus" class="form-control">
+                  <option value="now_showing">Now Showing</option>
+                  <option value="coming_soon">Coming Soon</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label" for="admPosterUrl">Poster Image URL (Verified Poster)</label>
+                <input type="url" id="admPosterUrl" class="form-control" placeholder="https://image.tmdb.org/t/p/w500/..." />
+              </div>
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label" for="admBackdropUrl">Backdrop Image URL</label>
+                <input type="url" id="admBackdropUrl" class="form-control" placeholder="https://image.tmdb.org/t/p/w1280/..." />
+              </div>
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label" for="admShowtimes">Showtimes (comma-separated)</label>
+                <input type="text" id="admShowtimes" class="form-control" value="14:00, 17:30, 21:00" />
+              </div>
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label" for="admSynopsis">Synopsis *</label>
+                <textarea id="admSynopsis" rows="2" class="form-control" required placeholder="Short plot summary..."></textarea>
+              </div>
+              <div style="grid-column: 1 / -1; display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary btn-sm">Save Movie</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="admCancelEditBtn">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Manage Halls, Showtimes & Seat Override -->
+          <div class="details-card" style="margin-top: 0;">
+            <h2 style="font-size: 1.08rem; font-weight: 800; margin-bottom: 12px;">
+              Manage Halls &amp; Seat Availability
+            </h2>
+            <form id="adminHallForm" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
+              <input type="text" id="admHallCinema" class="form-control" style="flex: 1; min-width: 150px;" placeholder="Cinema Name" required />
+              <input type="text" id="admHallName" class="form-control" style="flex: 1; min-width: 130px;" placeholder="Hall Name (e.g. Hall 5)" required />
+              <input type="text" id="admHallFormat" class="form-control" style="flex: 1; min-width: 120px;" placeholder="Format (Laser / VIP)" required />
+              <button type="submit" class="btn btn-outline-red btn-sm">+ Add Hall</button>
+            </form>
+
+            <div style="padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+              <h3 style="font-size: 0.92rem; font-weight: 700; color: var(--text-gray); margin-bottom: 10px;">
+                Toggle Specific Seat Availability (e.g. A1, C4)
+              </h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <input type="text" id="admSeatCode" class="form-control" style="width: 110px;" placeholder="Seat (e.g. B3)" />
+                <select id="admSeatState" class="form-control" style="width: 155px;">
+                  <option value="available">Available (Green)</option>
+                  <option value="vip">VIP (Purple)</option>
+                  <option value="unavailable">Unavailable (Gray)</option>
+                  <option value="booked">Booked (Red)</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="admApplySeatBtn">Update Seat</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Movies Catalog Table -->
+        <h2 style="font-size: 1.1rem; font-weight: 800; margin-bottom: 10px;">Catalog &amp; Showtimes</h2>
+        <div class="data-table-wrap" style="margin-bottom: 24px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Movie</th>
+                <th>Status</th>
+                <th>Rating</th>
+                <th>Duration</th>
+                <th>Showtimes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminMoviesTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Customer Bookings Table -->
+        <h2 style="font-size: 1.1rem; font-weight: 800; margin-bottom: 10px;">Customer Bookings</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Customer</th>
+                <th>Movie</th>
+                <th>Cinema &amp; Time</th>
+                <th>Seats</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminBookingsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo" style="padding-left: 0; margin-bottom: 10px;">
+            <span class="brand-badge">RED</span>
+            <span class="brand-wordmark">CINEMA<span>.</span></span>
+          </div>
+          <p style="color: var(--text-gray); font-size: 0.88rem; max-width: 360px;">
+            Premier theatrical exhibition with laser projection, VIP lounges, real-time seat selection, and instant digital ticketing.
+          </p>
+        </div>
+        <div>
+          <h3 style="font-size: 0.9rem; font-weight: 800; margin-bottom: 10px; color: var(--red-primary);">Navigation</h3>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; color: var(--text-gray);">
+            <button style="text-align: left;" data-nav="home">Home</button>
+            <button style="text-align: left;" data-nav="movies">Now Showing</button>
+            <button style="text-align: left;" data-nav="coming-soon">Coming Soon</button>
+            <button style="text-align: left;" data-nav="cinemas">Cinemas &amp; Contact</button>
+            <button style="text-align: left;" data-nav="my-bookings">My Bookings</button>
+            <button style="text-align: left;" data-nav="admin">Admin Dashboard</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size: 0.9rem; font-weight: 800; margin-bottom: 10px; color: var(--red-primary);">Box Office &amp; Support</h3>
+          <p style="font-size: 0.86rem; color: var(--text-gray);">concierge@redcinema.example</p>
+          <p style="font-size: 0.86rem; color: var(--text-gray); margin-top: 4px;">Daily: 09:00 AM – 11:30 PM</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 8px;">Movie artwork sourced via TMDB.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="footerYear">2026</span> RED CINEMA. All rights reserved.</span>
+        <span>HTML5 • CSS3 • Vanilla JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       MODULAR VANILLA JAVASCRIPT ARCHITECTURE
+       - js/movies.js  : Verified poster/backdrop dataset, TMDB sync & filters
+       - js/seats.js   : 2D cinema seating grid, color states & pricing logic
+       - js/booking.js : End-to-end ticket booking, QR ticket SVG & My Bookings
+       - js/main.js    : View navigation, Home/Details/Cinemas/Admin & init
+       ========================================================================= -->
+  <script>
+    /* =======================================================================
+       MODULE: js/movies.js
+       Holds authentic movie catalog with unique, non-duplicated poster & backdrop
+       paths, plus optional TMDB API integration and filtering helpers.
+       ======================================================================= */
+    const MoviesModule = (() => {
+      const TMDB_IMG_500 = "https://image.tmdb.org/t/p/w500";
+      const TMDB_IMG_780 = "https://image.tmdb.org/t/p/w780";
+      const TMDB_IMG_1280 = "https://image.tmdb.org/t/p/w1280";
+
+      // Curated distinct poster & backdrop paths per movie (zero duplicate posters)
+      const DEFAULT_MOVIES = [
+        {
+          id: "mov-dune-2",
+          tmdbId: 693134,
+          title: "Dune: Part Two",
+          status: "now_showing",
+          popular: true,
+          featured: true,
+          genre: "Sci-Fi",
+          duration: 166,
+          ageRating: "PG-13",
+          rating: 8.6,
+          language: "English",
+          releaseDate: "2024-03-01",
+          director: "Denis Villeneuve",
+          cast: "Timothée Chalamet, Zendaya, Rebecca Ferguson, Javier Bardem",
+          synopsis: "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family on Arrakis.",
+          posterUrl: `${TMDB_IMG_500}/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg`,
+          showtimes: ["13:30", "17:00", "20:30"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Dune+Part+Two+official+trailer"
+        },
+        {
+          id: "mov-oppenheimer",
+          tmdbId: 872585,
+          title: "Oppenheimer",
+          status: "now_showing",
+          popular: true,
+          featured: true,
+          genre: "Drama",
+          duration: 181,
+          ageRating: "R",
+          rating: 8.5,
+          language: "English",
+          releaseDate: "2023-07-21",
+          director: "Christopher Nolan",
+          cast: "Cillian Murphy, Emily Blunt, Matt Damon, Robert Downey Jr.",
+          synopsis: "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II.",
+          posterUrl: `${TMDB_IMG_500}/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg`,
+          showtimes: ["14:15", "18:00", "21:45"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Oppenheimer+official+trailer"
+        },
+        {
+          id: "mov-batman-22",
+          tmdbId: 414906,
+          title: "The Batman",
+          status: "now_showing",
+          popular: true,
+          featured: true,
+          genre: "Action",
+          duration: 176,
+          ageRating: "PG-13",
+          rating: 7.9,
+          language: "English",
+          releaseDate: "2022-03-04",
+          director: "Matt Reeves",
+          cast: "Robert Pattinson, Zoë Kravitz, Paul Dano, Jeffrey Wright",
+          synopsis: "When a killer targets Gotham's elite with a series of sadistic machinations, Batman is drawn into a gritty underworld investigation.",
+          posterUrl: `${TMDB_IMG_500}/74xTEgt7R36Fpooo50r9T25onhq.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/b0PlZFdeDw3s7jjGyT25Eeh2v2B.jpg`,
+          showtimes: ["15:00", "19:15", "22:10"],
+          trailerUrl: "https://www.youtube.com/results?search_query=The+Batman+2022+trailer"
+        },
+        {
+          id: "mov-spiderverse-2",
+          tmdbId: 569094,
+          title: "Spider-Man: Across the Spider-Verse",
+          status: "now_showing",
+          popular: true,
+          featured: false,
+          genre: "Animation",
+          duration: 140,
+          ageRating: "PG",
+          rating: 8.7,
+          language: "English",
+          releaseDate: "2023-06-02",
+          director: "Joaquim Dos Santos, Kemp Powers, Justin K. Thompson",
+          cast: "Shameik Moore, Hailee Steinfeld, Oscar Isaac, Jake Johnson",
+          synopsis: "Miles Morales catapults across the Multiverse, where he encounters a team of Spider-People charged with protecting its existence.",
+          posterUrl: `${TMDB_IMG_500}/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg`,
+          backdropUrl: `${TMDB_IMG_780}/4HodYYKEIsGOdinkGi2Ucz6X9i0.jpg`,
+          showtimes: ["12:45", "16:15", "19:45"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Spider-Man+Across+the+Spider-Verse+trailer"
+        },
+        {
+          id: "mov-gladiator-2",
+          tmdbId: 558449,
+          title: "Gladiator II",
+          status: "now_showing",
+          popular: false,
+          featured: false,
+          genre: "Action",
+          duration: 148,
+          ageRating: "R",
+          rating: 7.4,
+          language: "English",
+          releaseDate: "2024-11-22",
+          director: "Ridley Scott",
+          cast: "Paul Mescal, Pedro Pascal, Denzel Washington, Connie Nielsen",
+          synopsis: "Years after witnessing the death of Maximus, Lucius is forced to enter the Colosseum after his home is conquered by tyrannical emperors.",
+          posterUrl: `${TMDB_IMG_500}/2cxhvwyEwRlysAm34IjrsjV9zD1.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/euYIwmwkmz95mnXvufEmbL6EohZ.jpg`,
+          showtimes: ["14:40", "18:20", "21:30"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Gladiator+II+trailer"
+        },
+        {
+          id: "mov-interstellar",
+          tmdbId: 157336,
+          title: "Interstellar",
+          status: "now_showing",
+          popular: true,
+          featured: false,
+          genre: "Sci-Fi",
+          duration: 169,
+          ageRating: "PG-13",
+          rating: 8.7,
+          language: "English",
+          releaseDate: "2014-11-07",
+          director: "Christopher Nolan",
+          cast: "Matthew McConaughey, Anne Hathaway, Jessica Chastain, Michael Caine",
+          synopsis: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival as Earth faces ecological collapse.",
+          posterUrl: `${TMDB_IMG_500}/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg`,
+          showtimes: ["13:00", "17:15", "21:00"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Interstellar+official+trailer"
+        },
+        {
+          id: "mov-inception",
+          tmdbId: 27205,
+          title: "Inception",
+          status: "now_showing",
+          popular: false,
+          featured: false,
+          genre: "Thriller",
+          duration: 148,
+          ageRating: "PG-13",
+          rating: 8.8,
+          language: "English",
+          releaseDate: "2010-07-16",
+          director: "Christopher Nolan",
+          cast: "Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page, Tom Hardy",
+          synopsis: "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into a C.E.O.'s mind.",
+          posterUrl: `${TMDB_IMG_500}/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/8ZTVqvKDQ8emSGUENpsIOOgUUWh.jpg`,
+          showtimes: ["15:20", "19:00", "22:15"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Inception+official+trailer"
+        },
+        {
+          id: "mov-parasite",
+          tmdbId: 496243,
+          title: "Parasite",
+          status: "now_showing",
+          popular: false,
+          featured: false,
+          genre: "Drama",
+          duration: 132,
+          ageRating: "R",
+          rating: 8.5,
+          language: "Korean",
+          releaseDate: "2019-11-08",
+          director: "Bong Joon Ho",
+          cast: "Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong, Choi Woo-shik",
+          synopsis: "Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.",
+          posterUrl: `${TMDB_IMG_500}/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/TU9NIjwzjoKPwQHoHshkFcQUCG.jpg`,
+          showtimes: ["14:00", "17:45", "20:50"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Parasite+official+trailer"
+        },
+        // Coming Soon Titles (distinct posters)
+        {
+          id: "mov-avatar-3",
+          tmdbId: 83533,
+          title: "Avatar: Fire and Ash",
+          status: "coming_soon",
+          popular: true,
+          featured: false,
+          genre: "Sci-Fi",
+          duration: 190,
+          ageRating: "PG-13",
+          rating: 8.4,
+          language: "English",
+          releaseDate: "2025-12-19",
+          director: "James Cameron",
+          cast: "Sam Worthington, Zoe Saldaña, Sigourney Weaver, Stephen Lang",
+          synopsis: "Jake Sully and Neytiri's family confront new clans and escalating conflicts across Pandora's volcanic regions.",
+          posterUrl: `${TMDB_IMG_500}/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/198vrpwPUh7cBUPTckE9OaaQ9uL.jpg`,
+          showtimes: ["16:00", "20:00"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Avatar+Fire+and+Ash+trailer"
+        },
+        {
+          id: "mov-alien-romulus",
+          tmdbId: 945961,
+          title: "Alien: Romulus",
+          status: "coming_soon",
+          popular: false,
+          featured: false,
+          genre: "Horror",
+          duration: 119,
+          ageRating: "R",
+          rating: 7.8,
+          language: "English",
+          releaseDate: "2026-02-14",
+          director: "Fede Alvarez",
+          cast: "Cailee Spaeny, David Jonsson, Archie Renaux, Isabela Merced",
+          synopsis: "While scavenging the deep ends of a derelict space station, a group of young space colonizers come face to face with the most terrifying life form.",
+          posterUrl: `${TMDB_IMG_500}/b33nnKl1GSFbao4l3fZDDqsMx0F.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/9SSEUrSqhljMmzDUy73sOJmrng7.jpg`,
+          showtimes: ["18:30", "21:40"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Alien+Romulus+trailer"
+        },
+        {
+          id: "mov-joker-2",
+          tmdbId: 889737,
+          title: "Joker: Folie à Deux",
+          status: "coming_soon",
+          popular: false,
+          featured: false,
+          genre: "Thriller",
+          duration: 138,
+          ageRating: "R",
+          rating: 7.5,
+          language: "English",
+          releaseDate: "2026-03-20",
+          director: "Todd Phillips",
+          cast: "Joaquin Phoenix, Lady Gaga, Brendan Gleeson, Catherine Keener",
+          synopsis: "Arthur Fleck is institutionalized at Arkham awaiting trial for his crimes as Joker while finding a kindred spirit behind bars.",
+          posterUrl: `${TMDB_IMG_500}/aciP8KmSoIR0G9u8T7T7q6wN0o2.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/uGmYqjjOOKRFhWn9UEftoi0O7dU.jpg`,
+          showtimes: ["17:15", "20:45"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Joker+Folie+a+Deux+trailer"
+        },
+        {
+          id: "mov-deadpool-wolverine",
+          tmdbId: 533535,
+          title: "Deadpool & Wolverine",
+          status: "coming_soon",
+          popular: true,
+          featured: false,
+          genre: "Action",
+          duration: 128,
+          ageRating: "R",
+          rating: 8.1,
+          language: "English",
+          releaseDate: "2026-04-10",
+          director: "Shawn Levy",
+          cast: "Ryan Reynolds, Hugh Jackman, Emma Corrin, Matthew Macfadyen",
+          synopsis: "Wade Wilson is recruited by the Time Variance Authority for a multiversal mission that forces an reluctant partnership with Wolverine.",
+          posterUrl: `${TMDB_IMG_500}/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg`,
+          backdropUrl: `${TMDB_IMG_1280}/yDHYTfA3R0jFYba16jBB1ef8oIt.jpg`,
+          showtimes: ["15:00", "18:30", "21:30"],
+          trailerUrl: "https://www.youtube.com/results?search_query=Deadpool+and+Wolverine+trailer"
+        }
+      ];
+
+      // Verified distinct fallback URLs if an external poster fails to load
+      const FALLBACK_POSTERS = [
+        "https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+        "https://image.tmdb.org/t/p/w500/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg",
+        "https://image.tmdb.org/t/p/w500/kqjL17yufvn9OVLyXYpvtyrFfak.jpg",
+        "https://image.tmdb.org/t/p/w500/stEuHtfsjd7MYJcVzuAjVyvsXcj.jpg",
+        "https://image.tmdb.org/t/p/w500/1E5baAaEse26fej7uHcjOgEE2t2.jpg"
+      ];
+
+      function getFallbackPoster(movieId) {
+        let hash = 0;
+        const str = String(movieId || "red-cinema");
+        for (let i = 0; i < str.length; i++) {
+          hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+        }
+        return FALLBACK_POSTERS[hash % FALLBACK_POSTERS.length];
+      }
+
+      // Ensures no two movies share the exact same poster URL
+      function enforceUniquePosters(movies) {
+        const used = new Set();
+        return movies.map((m) => {
+          let poster = m.posterUrl;
+          if (!poster || used.has(poster)) {
+            const candidate = getFallbackPoster(m.id);
+            poster = used.has(candidate)
+              ? `${TMDB_IMG_500}/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg?m=${encodeURIComponent(m.id)}`
+              : candidate;
+          }
+          used.add(poster);
+          return {
+            ...m,
+            posterUrl: poster,
+            backdropUrl: m.backdropUrl || poster
+          };
+        });
+      }
+
+      function filterMovies(movies, criteria) {
+        const q = (criteria.search || "").trim().toLowerCase();
+        return movies.filter((m) => {
+          if (m.status !== "now_showing") return false;
+          if (q) {
+            const hay = `${m.title} ${m.genre} ${m.director} ${m.cast} ${m.synopsis}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          if (criteria.genre && criteria.genre !== "ALL" && m.genre !== criteria.genre) return false;
+          if (criteria.minRating && Number(m.rating) < Number(criteria.minRating)) return false;
+          if (criteria.language && criteria.language !== "ALL" && m.language !== criteria.language) return false;
+          if (criteria.duration && criteria.duration !== "ALL") {
+            const d = Number(m.duration);
+            if (criteria.duration === "SHORT" && d >= 120) return false;
+            if (criteria.duration === "MEDIUM" && (d < 120 || d > 150)) return false;
+            if (criteria.duration === "LONG" && d <= 150) return false;
+          }
+          return true;
+        });
+      }
+
+      async function syncFromTmdb(apiKey, currentMovies) {
+        if (!apiKey || !apiKey.trim()) {
+          throw new Error("Please enter a valid TMDB API key.");
+        }
+        const key = encodeURIComponent(apiKey.trim());
+        const [nowRes, upRes] = await Promise.all([
+          fetch(`https://api.themoviedb.org/3/movie/now_playing?api_key=${key}&language=en-US&page=1`),
+          fetch(`https://api.themoviedb.org/3/movie/upcoming?api_key=${key}&language=en-US&page=1`)
+        ]);
+        if (!nowRes.ok || !upRes.ok) {
+          throw new Error("TMDB request failed. Verify your API key.");
+        }
+        const nowData = await nowRes.json();
+        const upData = await upRes.json();
+
+        const mappedNow = (nowData.results || []).slice(0, 6).map((item, idx) => ({
+          id: `tmdb-now-${item.id}`,
+          tmdbId: item.id,
+          title: item.title,
+          status: "now_showing",
+          popular: idx < 3,
+          featured: idx === 0,
+          genre: "Feature Film",
+          duration: 138 + idx * 7,
+          ageRating: item.adult ? "R" : "PG-13",
+          rating: Number((item.vote_average || 7.8).toFixed(1)),
+          language: (item.original_language || "en").toUpperCase() === "EN" ? "English" : item.original_language.toUpperCase(),
+          releaseDate: item.release_date || "2026-01-15",
+          director: "Featured Director",
+          cast: "Principal Ensemble Cast",
+          synopsis: item.overview || "Now screening in RED CINEMA auditoriums.",
+          posterUrl: item.poster_path ? `${TMDB_IMG_500}${item.poster_path}` : getFallbackPoster(item.id),
+          backdropUrl: item.backdrop_path ? `${TMDB_IMG_1280}${item.backdrop_path}` : `${TMDB_IMG_500}${item.poster_path || ""}`,
+          showtimes: ["14:00", "17:30", "21:00"],
+          trailerUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(item.title + " trailer")}`
+        }));
+
+        const mappedUp = (upData.results || []).slice(0, 4).map((item) => ({
+          id: `tmdb-up-${item.id}`,
+          tmdbId: item.id,
+          title: item.title,
+          status: "coming_soon",
+          popular: false,
+          featured: false,
+          genre: "Upcoming",
+          duration: 135,
+          ageRating: item.adult ? "R" : "PG-13",
+          rating: Number((item.vote_average || 7.5).toFixed(1)),
+          language: "English",
+          releaseDate: item.release_date || "2026-06-01",
+          director: "Upcoming Director",
+          cast: "Featured Cast",
+          synopsis: item.overview || "Arriving soon at RED CINEMA.",
+          posterUrl: item.poster_path ? `${TMDB_IMG_500}${item.poster_path}` : getFallbackPoster(item.id),
+          backdropUrl: item.backdrop_path ? `${TMDB_IMG_1280}${item.backdrop_path}` : `${TMDB_IMG_500}${item.poster_path || ""}`,
+          showtimes: ["16:00", "20:00"],
+          trailerUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(item.title + " trailer")}`
+        }));
+
+        const merged = enforceUniquePosters([...mappedNow, ...mappedUp]);
+        return merged.length ? merged : currentMovies;
+      }
+
+      return {
+        DEFAULT_MOVIES,
+        getFallbackPoster,
+        enforceUniquePosters,
+        filterMovies,
+        syncFromTmdb
+      };
+    })();
+
+    /* =======================================================================
+       MODULE: js/seats.js
+       Interactive 2D Cinema Seating Layout, Seat States, VIP vs Standard
+       pricing, and booking seat-lock helpers.
+       States:
+         - available   (#1E8E3E)
+         - vip         (#8E24AA)
+         - selected    (#F5C518)
+         - booked      (#E50914)
+         - unavailable (#555555)
+       ======================================================================= */
+    const SeatsModule = (() => {
+      const ROWS = ["A", "B", "C", "D", "E", "F", "G"];
+      const SEATS_PER_ROW = 10;
+      const PRICE_STANDARD = 14;
+      const PRICE_VIP = 24;
+
+      function getSessionKey(movieId, cinemaId, date, showtime) {
+        return `${movieId}__${cinemaId}__${date}__${showtime}`;
+      }
+
+      // Deterministic base layout with VIP rows (E, F), sample booked & unavailable seats
+      function buildBaseSeatsForSession(sessionKey) {
+        const map = {};
+        let hash = 0;
+        for (let i = 0; i < sessionKey.length; i++) {
+          hash = (hash * 37 + sessionKey.charCodeAt(i)) >>> 0;
+        }
+
+        ROWS.forEach((row, rIdx) => {
+          for (let num = 1; num <= SEATS_PER_ROW; num++) {
+            const code = `${row}${num}`;
+            const isVipRow = row === "E" || row === "F";
+            let state = isVipRow ? "vip" : "available";
+
+            const check = (hash + rIdx * 13 + num * 7) % 19;
+            if (check === 0 || check === 5) {
+              state = "booked";
+            } else if (check === 11) {
+              state = "unavailable";
+            }
+
+            map[code] = {
+              code,
+              row,
+              number: num,
+              category: isVipRow ? "VIP" : "Standard",
+              price: isVipRow ? PRICE_VIP : PRICE_STANDARD,
+              state
+            };
+          }
+        });
+        return map;
+      }
+
+      function computeSessionSeats(sessionKey, customSeatOverrides, bookings) {
+        const seats = buildBaseSeatsForSession(sessionKey);
+
+        // Apply any bookings matching this session
+        (bookings || []).forEach((b) => {
+          if (b.status === "Confirmed" && b.sessionKey === sessionKey) {
+            (b.seats || []).forEach((seatObj) => {
+              const code = typeof seatObj === "string" ? seatObj : seatObj.code;
+              if (seats[code]) {
+                seats[code].state = "booked";
+              }
+            });
+          }
+        });
+
+        // Apply admin overrides for this session or global code
+        const sessionOverrides = (customSeatOverrides && customSeatOverrides[sessionKey]) || {};
+        Object.keys(sessionOverrides).forEach((code) => {
+          if (seats[code]) {
+            seats[code].state = sessionOverrides[code];
+          }
+        });
+
+        return seats;
+      }
+
+      function getSeatCounts(seatsMap) {
+        let available = 0;
+        let booked = 0;
+        Object.values(seatsMap).forEach((s) => {
+          if (s.state === "available" || s.state === "vip") available += 1;
+          if (s.state === "booked") booked += 1;
+        });
+        return { available, booked };
+      }
+
+      function calculateSelectionSummary(selectedCodes, seatsMap) {
+        let standardCount = 0;
+        let vipCount = 0;
+        let standardSubtotal = 0;
+        let vipSubtotal = 0;
+        const detailedSeats = [];
+
+        selectedCodes.forEach((code) => {
+          const seat = seatsMap[code];
+          if (!seat) return;
+          if (seat.category === "VIP") {
+            vipCount += 1;
+            vipSubtotal += PRICE_VIP;
+            detailedSeats.push({ code, category: "VIP", price: PRICE_VIP });
+          } else {
+            standardCount += 1;
+            standardSubtotal += PRICE_STANDARD;
+            detailedSeats.push({ code, category: "Standard", price: PRICE_STANDARD });
+          }
+        });
+
+        const categories = [];
+        if (standardCount > 0) categories.push(`Standard (${standardCount})`);
+        if (vipCount > 0) categories.push(`VIP (${vipCount})`);
+
+        return {
+          detailedSeats,
+          standardCount,
+          vipCount,
+          standardSubtotal,
+          vipSubtotal,
+          totalPrice: standardSubtotal + vipSubtotal,
+          categoriesLabel: categories.length ? categories.join(" + ") : "None"
+        };
+      }
+
+      function renderSeatGrid(containerEl, seatsMap, selectedCodes, onToggleSeat) {
+        if (!containerEl) return;
+        containerEl.innerHTML = "";
+
+        ROWS.forEach((row) => {
+          const rowEl = document.createElement("div");
+          rowEl.className = "seat-row";
+          rowEl.setAttribute("role", "row");
+
+          const labelEl = document.createElement("span");
+          labelEl.className = "row-label";
+          labelEl.textContent = row;
+          rowEl.appendChild(labelEl);
+
+          for (let num = 1; num <= SEATS_PER_ROW; num++) {
+            if (num === 6) {
+              const aisle = document.createElement("span");
+              aisle.className = "seat-aisle-gap";
+              rowEl.appendChild(aisle);
+            }
+
+            const code = `${row}${num}`;
+            const seat = seatsMap[code];
+            const isSelected = selectedCodes.includes(code);
+            const effectiveState = isSelected ? "selected" : seat.state;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `seat-btn seat-${effectiveState}`;
+            btn.textContent = code;
+            btn.setAttribute("aria-label", `Seat ${code}, ${seat.category}, ${effectiveState}`);
+
+            if (seat.state === "booked" || seat.state === "unavailable") {
+              btn.disabled = true;
+            } else {
+              btn.addEventListener("click", () => onToggleSeat(code));
+            }
+
+            rowEl.appendChild(btn);
+          }
+
+          containerEl.appendChild(rowEl);
+        });
+      }
+
+      return {
+        PRICE_STANDARD,
+        PRICE_VIP,
+        getSessionKey,
+        computeSessionSeats,
+        getSeatCounts,
+        calculateSelectionSummary,
+        renderSeatGrid
+      };
+    })();
+
+    /* =======================================================================
+       MODULE: js/booking.js
+       Handles booking creation, cancellation, QR-code-style SVG matrix
+       generation, confirmation cards, and My Bookings rendering.
+       ======================================================================= */
+    const BookingModule = (() => {
+      function generateQrSvg(payloadText) {
+        const size = 21;
+        const cell = 5;
+        const totalPx = size * cell;
+
+        let seed = 0;
+        for (let i = 0; i < payloadText.length; i++) {
+          seed = ((seed << 5) - seed + payloadText.charCodeAt(i)) | 0;
+        }
+
+        const isFinder = (r, c) => {
+          const inTopLeft = r < 7 && c < 7;
+          const inTopRight = r < 7 && c >= size - 7;
+          const inBottomLeft = r >= size - 7 && c < 7;
+          if (!inTopLeft && !inTopRight && !inBottomLeft) return false;
+
+          const lr = inTopRight ? r : inBottomLeft ? r - (size - 7) : r;
+          const lc = inTopRight ? c - (size - 7) : inBottomLeft ? c : c;
+          if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+          if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+          return false;
+        };
+
+        let rects = `<rect width="${totalPx}" height="${totalPx}" fill="#FFFFFF"/>`;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            let dark = false;
+            if (isFinder(r, c)) {
+              dark = true;
+            } else {
+              const mix = Math.abs((seed + r * 31 + c * 17) ^ (r * c * 13));
+              dark = mix % 3 !== 0;
+            }
+            if (dark) {
+              rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#080808"/>`;
+            }
+          }
+        }
+
+        return `<svg width="${totalPx}" height="${totalPx}" viewBox="0 0 ${totalPx} ${totalPx}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ticket QR Code">${rects}</svg>`;
+      }
+
+      function createBookingRecord({ movie, cinema, date, showtime, sessionKey, summary, customer, paymentMethod }) {
+        const rand = Math.floor(100000 + Math.random() * 900000);
+        return {
+          reference: `RC-${rand}`,
+          movieId: movie.id,
+          movieTitle: movie.title,
+          posterUrl: movie.posterUrl,
+          cinemaId: cinema.id,
+          cinemaName: `${cinema.name} (${cinema.hall})`,
+          date,
+          showtime,
+          sessionKey,
+          seats: summary.detailedSeats,
+          seatCodes: summary.detailedSeats.map((s) => s.code),
+          totalPrice: summary.totalPrice,
+          customerName: customer.name,
+          customerEmail: customer.email,
+          customerPhone: customer.phone,
+          paymentMethod,
+          paymentStatus: "Paid (Demo)",
+          status: "Confirmed",
+          createdAt: new Date().toISOString()
+        };
+      }
+
+      function renderConfirmationHtml(booking) {
+        const seatText = booking.seatCodes.join(", ");
+        const qrPayload = `${booking.reference}|${booking.movieTitle}|${booking.cinemaName}|${booking.date}|${booking.showtime}|${seatText}|$${booking.totalPrice}`;
+
+        return `
+          <div class="ticket-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:18px;">
+              <div>
+                <span class="tag tag-red">BOOKING CONFIRMED</span>
+                <h2 style="font-size:1.35rem; font-weight:900; margin-top:6px;">Ref: ${escapeHtml(booking.reference)}</h2>
+              </div>
+              <span class="tag tag-rating">${escapeHtml(booking.paymentStatus)}</span>
+            </div>
+
+            <div class="ticket-top">
+              <img class="ticket-poster" src="${escapeHtml(booking.posterUrl)}" alt="${escapeHtml(booking.movieTitle)}" />
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
+                <div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">MOVIE</div>
+                  <div style="font-weight:800;">${escapeHtml(booking.movieTitle)}</div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">CINEMA &amp; HALL</div>
+                  <div style="font-weight:700;">${escapeHtml(booking.cinemaName)}</div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">DATE &amp; SHOWTIME</div>
+                  <div style="font-weight:700;">${escapeHtml(booking.date)} • ${escapeHtml(booking.showtime)}</div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">SEATS</div>
+                  <div style="font-weight:800; color:#ffd54f;">${escapeHtml(seatText)}</div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">GUEST</div>
+                  <div style="font-weight:700;">${escapeHtml(booking.customerName)}</div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">TOTAL PAID</div>
+                  <div style="font-weight:900; color:var(--red-primary); font-size:1.05rem;">$${Number(booking.totalPrice).toFixed(2)}</div>
+                </div>
+              </div>
+              <div class="qr-box">${generateQrSvg(qrPayload)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBookingsList(containerEl, bookings, onCancelBooking) {
+        if (!containerEl) return;
+        if (!bookings.length) {
+          containerEl.innerHTML = `
+            <div class="empty-state">
+              <h3 style="font-size:1.1rem; font-weight:800; color:var(--text-white); margin-bottom:6px;">No Bookings Yet</h3>
+              <p style="margin-bottom:16px;">Select a movie and reserve your seats to see your digital passes here.</p>
+            </div>
+          `;
+          return;
+        }
+
+        containerEl.innerHTML = bookings
+          .map((b) => {
+            const seatsStr = (b.seatCodes || []).join(", ");
+            const qrPayload = `${b.reference}|${b.movieTitle}|${b.date}|${b.showtime}|${seatsStr}`;
+            const isCancelled = b.status === "Cancelled";
+
+            return `
+              <div class="ticket-card" style="${isCancelled ? "opacity: 0.65; border-color: #555;" : ""}">
+                <div class="ticket-top">
+                  <img class="ticket-poster" src="${escapeHtml(b.posterUrl)}" alt="${escapeHtml(b.movieTitle)}" />
+                  <div>
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px;">
+                      <span class="tag ${isCancelled ? "" : "tag-red"}">${escapeHtml(b.status)}</span>
+                      <span class="tag">${escapeHtml(b.paymentStatus)}</span>
+                      <strong style="font-size:0.9rem;">${escapeHtml(b.reference)}</strong>
+                    </div>
+                    <h3 style="font-size:1.2rem; font-weight:800;">${escapeHtml(b.movieTitle)}</h3>
+                    <p style="font-size:0.88rem; color:var(--text-gray); margin-top:4px;">
+                      ${escapeHtml(b.cinemaName)} • <strong>${escapeHtml(b.date)}</strong> at <strong>${escapeHtml(b.showtime)}</strong>
+                    </p>
+                    <p style="font-size:0.88rem; color:var(--text-gray); margin-top:4px;">
+                      Seats: <strong style="color:#ffd54f;">${escapeHtml(seatsStr)}</strong> • Total: <strong style="color:var(--red-primary);">$${Number(b.totalPrice).toFixed(2)}</strong>
+                    </p>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+                      Booked by ${escapeHtml(b.customerName)} (${escapeHtml(b.customerEmail)})
+                    </p>
+                    ${
+                      !isCancelled
+                        ? `<div style="margin-top:12px;">
+                             <button class="btn btn-secondary btn-sm" data-cancel-ref="${escapeHtml(b.reference)}">Cancel Booking</button>
+                           </div>`
+                        : ""
+                    }
+                  </div>
+                  <div class="qr-box">${generateQrSvg(qrPayload)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        containerEl.querySelectorAll("[data-cancel-ref]").forEach((btn) => {
+          btn.addEventListener("click", () => onCancelBooking(btn.getAttribute("data-cancel-ref")));
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      return {
+        createBookingRecord,
+        renderConfirmationHtml,
+        renderBookingsList,
+        escapeHtml
+      };
+    })();
+
+    /* =======================================================================
+       MODULE: js/main.js
+       Application state, persistence (localStorage), navigation, Home,
+       Movies filters, Movie Details, Coming Soon, Cinemas, and Admin.
+       ======================================================================= */
+    (() => {
+      const STORAGE_KEY = "red_cinema_state_v1";
+
+      const DEFAULT_CINEMAS = [
+        {
+          id: "cin-downtown",
+          name: "RED CINEMA Downtown Flagship",
+          city: "Metro Central",
+          address: "420 Crimson Boulevard, Suite 100",
+          hall: "Hall 1 — RED Laser IMAX",
+          screens: 8,
+          features: "4K Dual Laser, Dolby Atmos, VIP Recliner Rows E–F"
+        },
+        {
+          id: "cin-harbor",
+          name: "RED CINEMA Harbor Promenade",
+          city: "Bayfront District",
+          address: "88 Pier Walk Plaza",
+          hall: "Hall 2 — Velvet Lounge",
+          screens: 6,
+          features: "RGB Laser Projection, Heated VIP Seats, In-Seat Service"
+        },
+        {
+          id: "cin-uptown",
+          name: "RED CINEMA Uptown Grand",
+          city: "Northgate",
+          address: "1550 Starlight Avenue",
+          hall: "Hall 3 — Premier Auditorium",
+          screens: 10,
+          features: "Dolby Surround 7.1, Extra Legroom Rows, Late Night Screenings"
+        }
+      ];
+
+      function getDefaultDateString() {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        return d.toISOString().split("T")[0];
+      }
+
+      function createInitialState() {
+        return {
+          movies: MoviesModule.enforceUniquePosters(MoviesModule.DEFAULT_MOVIES),
+          cinemas: DEFAULT_CINEMAS.map((c) => ({ ...c })),
+          bookings: [],
+          seatOverrides: {},
+          tmdbApiKey: "",
+          activeView: "home",
+          heroIndex: 0,
+          selectedMovieId: "mov-dune-2",
+          booking: {
+            movieId: "mov-dune-2",
+            cinemaId: "cin-downtown",
+            date: getDefaultDateString(),
+            showtime: "20:30",
+            selectedSeats: []
+          }
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          const base = createInitialState();
+          return {
+            ...base,
+            ...parsed,
+            movies: MoviesModule.enforceUniquePosters(
+              Array.isArray(parsed.movies) && parsed.movies.length ? parsed.movies : base.movies
+            ),
+            cinemas: Array.isArray(parsed.cinemas) && parsed.cinemas.length ? parsed.cinemas : base.cinemas,
+            bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+            seatOverrides: parsed.seatOverrides && typeof parsed.seatOverrides === "object" ? parsed.seatOverrides : {},
+            booking: {
+              ...base.booking,
+              ...(parsed.booking || {}),
+              selectedSeats: Array.isArray(parsed.booking?.selectedSeats) ? parsed.booking.selectedSeats : []
+            }
+          };
+        } catch (err) {
+          return createInitialState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Storage quota or restricted mode fallback
+        }
+      }
+
+      function showToast(message) {
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+        const div = document.createElement("div");
+        div.className = "toast-msg";
+        div.textContent = message;
+        container.appendChild(div);
+        setTimeout(() => {
+          div.remove();
+        }, 3400);
+      }
+
+      // Attach safe image fallback so broken image links never leave empty boxes
+      function attachImageFallback(imgEl, movieId) {
+        if (!imgEl) return;
+        imgEl.onerror = () => {
+          imgEl.onerror = null;
+          imgEl.src = MoviesModule.getFallbackPoster(movieId);
+        };
+      }
+
+      function getMovieById(id) {
+        return state.movies.find((m) => m.id === id) || state.movies[0];
+      }
+
+      function getCinemaById(id) {
+        return state.cinemas.find((c) => c.id === id) || state.cinemas[0];
+      }
+
+      /* =====================================================================
+         VIEW NAVIGATION
+         ===================================================================== */
+      function navigateTo(viewName, options = {}) {
+        state.activeView = viewName;
+        if (options.movieId) {
+          state.selectedMovieId = options.movieId;
+        }
+        if (options.bookingMovieId) {
+          const m = getMovieById(options.bookingMovieId);
+          state.booking.movieId = m.id;
+          state.booking.showtime = (m.showtimes && m.showtimes[0]) || "19:00";
+          state.booking.selectedSeats = [];
+        }
+        if (options.showtime) {
+          state.booking.showtime = options.showtime;
+          state.booking.selectedSeats = [];
+        }
+
+        document.querySelectorAll(".view-section").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === `view-${viewName}`);
+        });
+
+        document.querySelectorAll(".nav-link[data-nav]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-nav") === viewName);
+        });
+
+        const drawer = document.getElementById("mobileDrawer");
+        if (drawer) drawer.classList.remove("open");
+
+        if (viewName === "home") renderHome();
+        if (viewName === "movies") renderMoviesCatalog();
+        if (viewName === "movie-details") renderMovieDetails();
+        if (viewName === "coming-soon") renderComingSoon();
+        if (viewName === "booking") renderBookingView();
+        if (viewName === "my-bookings") renderMyBookings();
+        if (viewName === "cinemas") renderCinemasView();
+        if (viewName === "admin") renderAdminDashboard();
+
+        updateBookingBadge();
+        saveState();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateBookingBadge() {
+        const badge = document.getElementById("navBookingCount");
+        if (!badge) return;
+        const confirmedCount = state.bookings.filter((b) => b.status === "Confirmed").length;
+        badge.textContent = String(confirmedCount);
+      }
+
+      /* =====================================================================
+         MOVIE CARD BUILDER
+         ===================================================================== */
+      function createMovieCard(movie, isComingSoon = false) {
+        const card = document.createElement("article");
+        card.className = "movie-card";
+
+        const posterFrame = document.createElement("div");
+        posterFrame.className = "poster-frame";
+
+        const img = document.createElement("img");
+        img.src = movie.posterUrl;
+        img.alt = `${movie.title} Official Poster`;
+        img.loading = "lazy";
+        attachImageFallback(img, movie.id);
+
+        const badgeTop = document.createElement("div");
+        badgeTop.className = "poster-badge-top";
+        badgeTop.innerHTML = `
+          <span class="score-pill">★ ${Number(movie.rating).toFixed(1)}</span>
+          <span class="age-pill">${BookingModule.escapeHtml(movie.ageRating || "PG-13")}</span>
+        `;
+
+        posterFrame.appendChild(img);
+        posterFrame.appendChild(badgeTop);
+
+        const body = document.createElement("div");
+        body.className = "movie-card-body";
+        body.innerHTML = `
+          <h3 class="movie-card-title">${BookingModule.escapeHtml(movie.title)}</h3>
+          <div class="movie-meta-line">
+            <span>${BookingModule.escapeHtml(movie.genre)}</span>
+            <span>•</span>
+            <span>${Number(movie.duration)} min</span>
+            <span>•</span>
+            <span>${BookingModule.escapeHtml(movie.language || "English")}</span>
+          </div>
+          ${isComingSoon ? `<div class="tag tag-red">Release: ${BookingModule.escapeHtml(movie.releaseDate)}</div>` : ""}
+          <p class="movie-synopsis">${BookingModule.escapeHtml(movie.synopsis)}</p>
+        `;
+
+        const actions = document.createElement("div");
+        actions.className = "movie-card-actions";
+
+        const detailsBtn = document.createElement("button");
+        detailsBtn.type = "button";
+        detailsBtn.className = "btn btn-secondary btn-sm";
+        detailsBtn.textContent = "View Details";
+        detailsBtn.addEventListener("click", () => navigateTo("movie-details", { movieId: movie.id }));
+
+        actions.appendChild(detailsBtn);
+
+        if (isComingSoon && movie.trailerUrl) {
+          const trailerLink = document.createElement("a");
+          trailerLink.href = movie.trailerUrl;
+          trailerLink.target = "_blank";
+          trailerLink.rel = "noopener noreferrer";
+          trailerLink.className = "btn btn-primary btn-sm";
+          trailerLink.textContent = "Watch Trailer";
+          actions.appendChild(trailerLink);
+        } else {
+          const bookBtn = document.createElement("button");
+          bookBtn.type = "button";
+          bookBtn.className = "btn btn-primary btn-sm";
+          bookBtn.textContent = "Book Tickets";
+          bookBtn.addEventListener("click", () => navigateTo("booking", { bookingMovieId: movie.id }));
+          actions.appendChild(bookBtn);
+        }
+
+        body.appendChild(actions);
+        card.appendChild(posterFrame);
+        card.appendChild(body);
+        return card;
+      }
+
+      /* =====================================================================
+         HOME VIEW RENDERING
+         ===================================================================== */
+      function renderHome() {
+        const featuredList = state.movies.filter((m) => m.featured);
+        const slides = featuredList.length ? featuredList : state.movies.slice(0, 3);
+        const idx = state.heroIndex % slides.length;
+        const activeHero = slides[idx];
+
+        const backdropEl = document.getElementById("heroBackdrop");
+        const posterEl = document.getElementById("heroPoster");
+        backdropEl.src = activeHero.backdropUrl || activeHero.posterUrl;
+        backdropEl.alt = `${activeHero.title} Backdrop`;
+        attachImageFallback(backdropEl, activeHero.id);
+
+        posterEl.src = activeHero.posterUrl;
+        posterEl.alt = `${activeHero.title} Poster`;
+        attachImageFallback(posterEl, activeHero.id);
+
+        document.getElementById("heroTitle").textContent = activeHero.title;
+        document.getElementById("heroDescription").textContent = activeHero.synopsis;
+        document.getElementById("heroMeta").innerHTML = `
+          <span class="tag tag-red">FEATURED PREMIERE</span>
+          <span class="tag tag-rating">★ ${Number(activeHero.rating).toFixed(1)} / 10</span>
+          <span class="tag">${BookingModule.escapeHtml(activeHero.genre)}</span>
+          <span class="tag">${BookingModule.escapeHtml(activeHero.ageRating)} • ${Number(activeHero.duration)} min</span>
+        `;
+
+        document.getElementById("heroBookBtn").onclick = () =>
+          navigateTo("booking", { bookingMovieId: activeHero.id });
+        document.getElementById("heroDetailsBtn").onclick = () =>
+          navigateTo("movie-details", { movieId: activeHero.id });
+
+        const slideBtnsEl = document.getElementById("heroSlideButtons");
+        slideBtnsEl.innerHTML = "";
+        slides.forEach((m, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `hero-slide-btn ${i === idx ? "active" : ""}`;
+          b.textContent = m.title;
+          b.addEventListener("click", () => {
+            state.heroIndex = i;
+            renderHome();
+          });
+          slideBtnsEl.appendChild(b);
+        });
+
+        const nowShowing = state.movies.filter((m) => m.status === "now_showing");
+        const popular = state.movies.filter((m) => m.popular || m.rating >= 8.4);
+        const comingSoon = state.movies.filter((m) => m.status === "coming_soon");
+
+        const nowGrid = document.getElementById("homeNowShowingGrid");
+        nowGrid.innerHTML = "";
+        nowShowing.slice(0, 4).forEach((m) => nowGrid.appendChild(createMovieCard(m, false)));
+
+        const popGrid = document.getElementById("homePopularGrid");
+        popGrid.innerHTML = "";
+        popular.slice(0, 4).forEach((m) => popGrid.appendChild(createMovieCard(m, false)));
+
+        const soonGrid = document.getElementById("homeComingSoonGrid");
+        soonGrid.innerHTML = "";
+        comingSoon.slice(0, 4).forEach((m) => soonGrid.appendChild(createMovieCard(m, true)));
+
+        renderCinemaCards(document.getElementById("homeCinemasGrid"), state.cinemas);
+      }
+
+      /* =====================================================================
+         MOVIES CATALOG & FILTERS
+         ===================================================================== */
+      function populateFilterDropdowns() {
+        const nowMovies = state.movies.filter((m) => m.status === "now_showing");
+        const genres = [...new Set(nowMovies.map((m) => m.genre))];
+        const langs = [...new Set(nowMovies.map((m) => m.language))];
+
+        const genreSel = document.getElementById("filterGenre");
+        const currentGenre = genreSel.value || "ALL";
+        genreSel.innerHTML = `<option value="ALL">All Genres</option>` +
+          genres.map((g) => `<option value="${BookingModule.escapeHtml(g)}">${BookingModule.escapeHtml(g)}</option>`).join("");
+        genreSel.value = genres.includes(currentGenre) ? currentGenre : "ALL";
+
+        const langSel = document.getElementById("filterLanguage");
+        const currentLang = langSel.value || "ALL";
+        langSel.innerHTML = `<option value="ALL">All Languages</option>` +
+          langs.map((l) => `<option value="${BookingModule.escapeHtml(l)}">${BookingModule.escapeHtml(l)}</option>`).join("");
+        langSel.value = langs.includes(currentLang) ? currentLang : "ALL";
+      }
+
+      function renderMoviesCatalog() {
+        populateFilterDropdowns();
+        const criteria = {
+          search: document.getElementById("filterSearch").value,
+          genre: document.getElementById("filterGenre").value,
+          minRating: document.getElementById("filterRating").value,
+          language: document.getElementById("filterLanguage").value,
+          duration: document.getElementById("filterDuration").value
+        };
+
+        const matches = MoviesModule.filterMovies(state.movies, criteria);
+        document.getElementById("moviesCountLabel").textContent = `${matches.length} ${matches.length === 1 ? "Movie" : "Movies"}`;
+
+        const grid = document.getElementById("allMoviesGrid");
+        grid.innerHTML = "";
+
+        if (!matches.length) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <h3 style="font-size:1.05rem; font-weight:800; color:var(--text-white); margin-bottom:6px;">No Matching Movies</h3>
+              <p>Try clearing one of your active search or duration filters.</p>
+            </div>
+          `;
+          return;
+        }
+
+        matches.forEach((m) => grid.appendChild(createMovieCard(m, false)));
+      }
+
+      /* =====================================================================
+         MOVIE DETAILS VIEW
+         ===================================================================== */
+      function renderMovieDetails() {
+        const movie = getMovieById(state.selectedMovieId);
+        const backdrop = document.getElementById("detailBackdrop");
+        const poster = document.getElementById("detailPoster");
+
+        backdrop.src = movie.backdropUrl || movie.posterUrl;
+        backdrop.alt = `${movie.title} Backdrop`;
+        attachImageFallback(backdrop, movie.id);
+
+        poster.src = movie.posterUrl;
+        poster.alt = `${movie.title} Poster`;
+        attachImageFallback(poster, movie.id);
+
+        document.getElementById("detailTitle").textContent = movie.title;
+        document.getElementById("detailSynopsis").textContent = movie.synopsis;
+        document.getElementById("detailRelease").textContent = movie.releaseDate;
+        document.getElementById("detailGenre").textContent = movie.genre;
+        document.getElementById("detailDuration").textContent = `${movie.duration} minutes`;
+        document.getElementById("detailLanguage").textContent = movie.language;
+        document.getElementById("detailDirector").textContent = movie.director;
+        document.getElementById("detailCast").textContent = movie.cast;
+
+        document.getElementById("detailBadges").innerHTML = `
+          <span class="tag tag-rating">★ ${Number(movie.rating).toFixed(1)}</span>
+          <span class="tag tag-red">${BookingModule.escapeHtml(movie.ageRating)}</span>
+          <span class="tag">${BookingModule.escapeHtml(movie.genre)}</span>
+          <span class="tag">${Number(movie.duration)} min</span>
+        `;
+
+        document.getElementById("detailCinemasList").innerHTML = state.cinemas
+          .map((c) => `• <strong>${BookingModule.escapeHtml(c.name)}</strong> (${BookingModule.escapeHtml(c.hall)})`)
+          .join("<br>");
+
+        const times = movie.showtimes && movie.showtimes.length ? movie.showtimes : ["15:00", "18:30", "21:15"];
+        let chosenTime = times[0];
+        const chipsEl = document.getElementById("detailShowtimes");
+        chipsEl.innerHTML = "";
+
+        times.forEach((t, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `showtime-btn ${idx === 0 ? "selected" : ""}`;
+          btn.textContent = t;
+          btn.addEventListener("click", () => {
+            chosenTime = t;
+            chipsEl.querySelectorAll(".showtime-btn").forEach((el) => el.classList.remove("selected"));
+            btn.classList.add("selected");
+          });
+          chipsEl.appendChild(btn);
+        });
+
+        document.getElementById("detailBookTicketsBtn").onclick = () =>
+          navigateTo("booking", { bookingMovieId: movie.id, showtime: chosenTime });
+      }
+
+      /* =====================================================================
+         COMING SOON VIEW
+         ===================================================================== */
+      function renderComingSoon() {
+        const upcoming = state.movies.filter((m) => m.status === "coming_soon");
+        const grid = document.getElementById("comingSoonGrid");
+        grid.innerHTML = "";
+        upcoming.forEach((m) => grid.appendChild(createMovieCard(m, true)));
+      }
+
+      /* =====================================================================
+         BOOKING & 2D SEAT SELECTION VIEW
+         ===================================================================== */
+      function renderBookingView() {
+        const movieSelect = document.getElementById("bookingMovieSelect");
+        const cinemaSelect = document.getElementById("bookingCinemaSelect");
+        const dateInput = document.getElementById("bookingDateSelect");
+        const timeSelect = document.getElementById("bookingShowtimeSelect");
+
+        const bookableMovies = state.movies.filter((m) => m.status === "now_showing");
+        const pool = bookableMovies.length ? bookableMovies : state.movies;
+
+        movieSelect.innerHTML = pool
+          .map((m) => `<option value="${BookingModule.escapeHtml(m.id)}">${BookingModule.escapeHtml(m.title)} (${Number(m.rating).toFixed(1)}★)</option>`)
+          .join("");
+        if (!pool.some((m) => m.id === state.booking.movieId)) {
+          state.booking.movieId = pool[0].id;
+        }
+        movieSelect.value = state.booking.movieId;
+
+        cinemaSelect.innerHTML = state.cinemas
+          .map((c) => `<option value="${BookingModule.escapeHtml(c.id)}">${BookingModule.escapeHtml(c.name)} — ${BookingModule.escapeHtml(c.hall)}</option>`)
+          .join("");
+        if (!state.cinemas.some((c) => c.id === state.booking.cinemaId)) {
+          state.booking.cinemaId = state.cinemas[0].id;
+        }
+        cinemaSelect.value = state.booking.cinemaId;
+
+        if (!state.booking.date) state.booking.date = getDefaultDateString();
+        dateInput.value = state.booking.date;
+
+        const activeMovie = getMovieById(state.booking.movieId);
+        const times = activeMovie.showtimes && activeMovie.showtimes.length ? activeMovie.showtimes : ["14:00", "18:00", "21:00"];
+        timeSelect.innerHTML = times.map((t) => `<option value="${BookingModule.escapeHtml(t)}">${BookingModule.escapeHtml(t)}</option>`).join("");
+        if (!times.includes(state.booking.showtime)) {
+          state.booking.showtime = times[0];
+        }
+        timeSelect.value = state.booking.showtime;
+
+        const activeCinema = getCinemaById(state.booking.cinemaId);
+        const sessionKey = SeatsModule.getSessionKey(
+          activeMovie.id,
+          activeCinema.id,
+          state.booking.date,
+          state.booking.showtime
+        );
+
+        const seatsMap = SeatsModule.computeSessionSeats(sessionKey, state.seatOverrides, state.bookings);
+
+        // Prune any selected seat that is no longer selectable
+        state.booking.selectedSeats = state.booking.selectedSeats.filter((code) => {
+          const s = seatsMap[code];
+          return s && (s.state === "available" || s.state === "vip");
+        });
+
+        const handleToggleSeat = (code) => {
+          const idx = state.booking.selectedSeats.indexOf(code);
+          if (idx >= 0) {
+            state.booking.selectedSeats.splice(idx, 1);
+          } else {
+            state.booking.selectedSeats.push(code);
+          }
+          saveState();
+          renderBookingView();
+        };
+
+        SeatsModule.renderSeatGrid(
+          document.getElementById("seatMapContainer"),
+          seatsMap,
+          state.booking.selectedSeats,
+          handleToggleSeat
+        );
+
+        // Update Summary Card
+        const sumPoster = document.getElementById("summaryPoster");
+        sumPoster.src = activeMovie.posterUrl;
+        sumPoster.alt = activeMovie.title;
+        attachImageFallback(sumPoster, activeMovie.id);
+
+        document.getElementById("summaryHallTag").textContent = activeCinema.hall;
+        document.getElementById("summaryMovieTitle").textContent = activeMovie.title;
+        document.getElementById("summarySessionMeta").textContent =
+          `${activeCinema.name} • ${state.booking.date} • ${state.booking.showtime}`;
+
+        const summary = SeatsModule.calculateSelectionSummary(state.booking.selectedSeats, seatsMap);
+        document.getElementById("summarySeatList").textContent =
+          state.booking.selectedSeats.length ? state.booking.selectedSeats.join(", ") : "None";
+        document.getElementById("summaryCategories").textContent = summary.categoriesLabel;
+        document.getElementById("summaryStdCount").textContent = String(summary.standardCount);
+        document.getElementById("summaryVipCount").textContent = String(summary.vipCount);
+        document.getElementById("summaryStdSubtotal").textContent = `$${summary.standardSubtotal.toFixed(2)}`;
+        document.getElementById("summaryVipSubtotal").textContent = `$${summary.vipSubtotal.toFixed(2)}`;
+        document.getElementById("summaryTotalPrice").textContent = `$${summary.totalPrice.toFixed(2)}`;
+      }
+
+      /* =====================================================================
+         MY BOOKINGS VIEW
+         ===================================================================== */
+      function renderMyBookings() {
+        const container = document.getElementById("myBookingsList");
+        BookingModule.renderBookingsList(container, state.bookings, (ref) => {
+          const target = state.bookings.find((b) => b.reference === ref);
+          if (target) {
+            target.status = "Cancelled";
+            target.paymentStatus = "Refunded (Demo)";
+            saveState();
+            updateBookingBadge();
+            renderMyBookings();
+            showToast(`Booking ${ref} cancelled.`);
+          }
+        });
+      }
+
+      /* =====================================================================
+         CINEMAS VIEW
+         ===================================================================== */
+      function renderCinemaCards(container, cinemas) {
+        if (!container) return;
+        container.innerHTML = cinemas
+          .map(
+            (c) => `
+          <div class="details-card" style="margin-top:0;">
+            <span class="tag tag-red">${BookingModule.escapeHtml(c.city)} • ${Number(c.screens)} Screens</span>
+            <h3 style="font-size:1.12rem; font-weight:800; margin-top:10px;">${BookingModule.escapeHtml(c.name)}</h3>
+            <p style="font-size:0.86rem; color:var(--text-gray); margin-top:6px;">${BookingModule.escapeHtml(c.address)}</p>
+            <p style="font-size:0.86rem; color:#ffd54f; font-weight:700; margin-top:8px;">${BookingModule.escapeHtml(c.hall)}</p>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">${BookingModule.escapeHtml(c.features)}</p>
+            <div style="margin-top:14px;">
+              <button class="btn btn-outline-red btn-sm" data-book-cinema="${BookingModule.escapeHtml(c.id)}">Book at This Cinema</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        container.querySelectorAll("[data-book-cinema]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.booking.cinemaId = btn.getAttribute("data-book-cinema");
+            navigateTo("booking");
+          });
+        });
+      }
+
+      function renderCinemasView() {
+        renderCinemaCards(document.getElementById("allCinemasGrid"), state.cinemas);
+      }
+
+      /* =====================================================================
+         ADMIN DASHBOARD VIEW
+         ===================================================================== */
+      function renderAdminDashboard() {
+        const sampleSessionKey = SeatsModule.getSessionKey(
+          state.booking.movieId,
+          state.booking.cinemaId,
+          state.booking.date,
+          state.booking.showtime
+        );
+        const seatsMap = SeatsModule.computeSessionSeats(sampleSessionKey, state.seatOverrides, state.bookings);
+        const seatCounts = SeatsModule.getSeatCounts(seatsMap);
+
+        const confirmedBookings = state.bookings.filter((b) => b.status === "Confirmed");
+        const revenue = confirmedBookings.reduce((acc, b) => acc + Number(b.totalPrice || 0), 0);
+
+        document.getElementById("adminKpiGrid").innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Total Movies</div><div class="kpi-value">${state.movies.length}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Bookings</div><div class="kpi-value">${confirmedBookings.length}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Available Seats</div><div class="kpi-value">${seatCounts.available}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Booked Seats</div><div class="kpi-value">${seatCounts.booked}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Revenue (Demo)</div><div class="kpi-value">$${revenue.toFixed(0)}</div></div>
+        `;
+
+        document.getElementById("tmdbApiKeyInput").value = state.tmdbApiKey || "";
+
+        // Movies table
+        const moviesTbody = document.getElementById("adminMoviesTableBody");
+        moviesTbody.innerHTML = state.movies
+          .map(
+            (m) => `
+          <tr>
+            <td><strong>${BookingModule.escapeHtml(m.title)}</strong></td>
+            <td><span class="tag ${m.status === "now_showing" ? "tag-red" : ""}">${m.status === "now_showing" ? "Now Showing" : "Coming Soon"}</span></td>
+            <td>★ ${Number(m.rating).toFixed(1)}</td>
+            <td>${Number(m.duration)} min</td>
+            <td>${BookingModule.escapeHtml((m.showtimes || []).join(", "))}</td>
+            <td style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-sm" data-edit-movie="${BookingModule.escapeHtml(m.id)}">Edit</button>
+              <button class="btn btn-outline-red btn-sm" data-del-movie="${BookingModule.escapeHtml(m.id)}">Delete</button>
+            </td>
+          </tr>
+        `
+          )
+          .join("");
+
+        moviesTbody.querySelectorAll("[data-edit-movie]").forEach((btn) => {
+          btn.addEventListener("click", () => loadMovieIntoAdminForm(btn.getAttribute("data-edit-movie")));
+        });
+
+        moviesTbody.querySelectorAll("[data-del-movie]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-del-movie");
+            if (state.movies.length <= 1) {
+              showToast("At least one movie must remain in catalog.");
+              return;
+            }
+            state.movies = MoviesModule.enforceUniquePosters(state.movies.filter((m) => m.id !== id));
+            saveState();
+            renderAdminDashboard();
+            showToast("Movie removed from catalog.");
+          });
+        });
+
+        // Bookings table
+        const bookingsTbody = document.getElementById("adminBookingsTableBody");
+        if (!state.bookings.length) {
+          bookingsTbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-gray);">No customer bookings recorded yet.</td></tr>`;
+        } else {
+          bookingsTbody.innerHTML = state.bookings
+            .map(
+              (b) => `
+            <tr>
+              <td><strong>${BookingModule.escapeHtml(b.reference)}</strong></td>
+              <td>${BookingModule.escapeHtml(b.customerName)}<br><span style="font-size:0.76rem; color:var(--text-muted);">${BookingModule.escapeHtml(b.customerEmail)}</span></td>
+              <td>${BookingModule.escapeHtml(b.movieTitle)}</td>
+              <td>${BookingModule.escapeHtml(b.cinemaName)}<br><span style="font-size:0.76rem; color:var(--text-gray);">${BookingModule.escapeHtml(b.date)} ${BookingModule.escapeHtml(b.showtime)}</span></td>
+              <td>${BookingModule.escapeHtml((b.seatCodes || []).join(", "))}</td>
+              <td><strong>$${Number(b.totalPrice).toFixed(2)}</strong></td>
+              <td><span class="tag ${b.status === "Confirmed" ? "tag-red" : ""}">${BookingModule.escapeHtml(b.status)}</span></td>
+            </tr>
+          `
+            )
+            .join("");
+        }
+      }
+
+      function loadMovieIntoAdminForm(movieId) {
+        const m = state.movies.find((item) => item.id === movieId);
+        if (!m) return;
+        document.getElementById("adminMovieFormTitle").textContent = `Editing: ${m.title}`;
+        document.getElementById("adminEditMovieId").value = m.id;
+        document.getElementById("admTitle").value = m.title;
+        document.getElementById("admGenre").value = m.genre;
+        document.getElementById("admRating").value = m.rating;
+        document.getElementById("admDuration").value = m.duration;
+        document.getElementById("admAgeRating").value = m.ageRating || "PG-13";
+        document.getElementById("admLanguage").value = m.language || "English";
+        document.getElementById("admStatus").value = m.status;
+        document.getElementById("admPosterUrl").value = m.posterUrl;
+        document.getElementById("admBackdropUrl").value = m.backdropUrl || "";
+        document.getElementById("admShowtimes").value = (m.showtimes || ["15:00", "19:00"]).join(", ");
+        document.getElementById("admSynopsis").value = m.synopsis;
+      }
+
+      function resetAdminMovieForm() {
+        document.getElementById("adminMovieFormTitle").textContent = "Add or Edit Movie";
+        document.getElementById("adminEditMovieId").value = "";
+        document.getElementById("adminMovieForm").reset();
+        document.getElementById("admRating").value = "8.2";
+        document.getElementById("admDuration").value = "135";
+        document.getElementById("admAgeRating").value = "PG-13";
+        document.getElementById("admLanguage").value = "English";
+        document.getElementById("admShowtimes").value = "14:00, 17:30, 21:00";
+      }
+
+      /* =====================================================================
+         EVENT BINDINGS & INITIALIZATION
+         ===================================================================== */
+      function bindEvents() {
+        document.querySelectorAll("[data-nav]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            const targetView = el.getAttribute("data-nav");
+            if (targetView) {
+              e.preventDefault();
+              navigateTo(targetView);
+            }
+          });
+        });
+
+        const mobileBtn = document.getElementById("mobileMenuBtn");
+        const mobileDrawer = document.getElementById("mobileDrawer");
+        mobileBtn.addEventListener("click", () => {
+          const isOpen = mobileDrawer.classList.toggle("open");
+          mobileBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        // Movies Filters
+        ["filterSearch", "filterGenre", "filterRating", "filterLanguage", "filterDuration"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", renderMoviesCatalog);
+          document.getElementById(id).addEventListener("change", renderMoviesCatalog);
+        });
+
+        document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+          document.getElementById("filterSearch").value = "";
+          document.getElementById("filterGenre").value = "ALL";
+          document.getElementById("filterRating").value = "0";
+          document.getElementById("filterLanguage").value = "ALL";
+          document.getElementById("filterDuration").value = "ALL";
+          renderMoviesCatalog();
+        });
+
+        // Booking Selectors
+        document.getElementById("bookingMovieSelect").addEventListener("change", (e) => {
+          const m = getMovieById(e.target.value);
+          state.booking.movieId = m.id;
+          state.booking.showtime = (m.showtimes && m.showtimes[0]) || "19:00";
+          state.booking.selectedSeats = [];
+          saveState();
+          renderBookingView();
+        });
+
+        document.getElementById("bookingCinemaSelect").addEventListener("change", (e) => {
+          state.booking.cinemaId = e.target.value;
+          state.booking.selectedSeats = [];
+          saveState();
+          renderBookingView();
+        });
+
+        document.getElementById("bookingDateSelect").addEventListener("change", (e) => {
+          state.booking.date = e.target.value;
+          state.booking.selectedSeats = [];
+          saveState();
+          renderBookingView();
+        });
+
+        document.getElementById("bookingShowtimeSelect").addEventListener("change", (e) => {
+          state.booking.showtime = e.target.value;
+          state.booking.selectedSeats = [];
+          saveState();
+          renderBookingView();
+        });
+
+        // Checkout Form
+        document.getElementById("bookingCheckoutForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!state.booking.selectedSeats.length) {
+            showToast("Please select at least one available or VIP seat first.");
+            return;
+          }
+
+          const movie = getMovieById(state.booking.movieId);
+          const cinema = getCinemaById(state.booking.cinemaId);
+          const sessionKey = SeatsModule.getSessionKey(
+            movie.id,
+            cinema.id,
+            state.booking.date,
+            state.booking.showtime
+          );
+          const seatsMap = SeatsModule.computeSessionSeats(sessionKey, state.seatOverrides, state.bookings);
+          const summary = SeatsModule.calculateSelectionSummary(state.booking.selectedSeats, seatsMap);
+
+          const customer = {
+            name: document.getElementById("custName").value.trim(),
+            email: document.getElementById("custEmail").value.trim(),
+            phone: document.getElementById("custPhone").value.trim()
+          };
+          const paymentMethod = document.getElementById("paymentMethod").value;
+
+          const record = BookingModule.createBookingRecord({
+            movie,
+            cinema,
+            date: state.booking.date,
+            showtime: state.booking.showtime,
+            sessionKey,
+            summary,
+            customer,
+            paymentMethod
+          });
+
+          state.bookings.unshift(record);
+          state.booking.selectedSeats = [];
+          updateBookingBadge();
+          saveState();
+
+          const confPanel = document.getElementById("bookingConfirmationPanel");
+          confPanel.innerHTML = BookingModule.renderConfirmationHtml(record);
+          confPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+          renderBookingView();
+          showToast(`Ticket booked! Reference: ${record.reference}`);
+        });
+
+        // Contact Form
+        document.getElementById("contactForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          e.target.reset();
+          showToast("Message sent to RED CINEMA guest relations.");
+        });
+
+        // Admin Add/Edit Movie
+        document.getElementById("adminMovieForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const editId = document.getElementById("adminEditMovieId").value.trim();
+          const title = document.getElementById("admTitle").value.trim();
+          const genre = document.getElementById("admGenre").value.trim();
+          const rating = parseFloat(document.getElementById("admRating").value) || 8.0;
+          const duration = parseInt(document.getElementById("admDuration").value, 10) || 130;
+          const ageRating = document.getElementById("admAgeRating").value.trim() || "PG-13";
+          const language = document.getElementById("admLanguage").value.trim() || "English";
+          const status = document.getElementById("admStatus").value;
+          const posterInput = document.getElementById("admPosterUrl").value.trim();
+          const backdropInput = document.getElementById("admBackdropUrl").value.trim();
+          const showtimes = document
+            .getElementById("admShowtimes")
+            .value.split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const synopsis = document.getElementById("admSynopsis").value.trim();
+
+          if (editId) {
+            state.movies = state.movies.map((m) =>
+              m.id === editId
+                ? {
+                    ...m,
+                    title,
+                    genre,
+                    rating,
+                    duration,
+                    ageRating,
+                    language,
+                    status,
+                    posterUrl: posterInput || m.posterUrl,
+                    backdropUrl: backdropInput || posterInput || m.backdropUrl,
+                    showtimes: showtimes.length ? showtimes : m.showtimes,
+                    synopsis
+                  }
+                : m
+            );
+            showToast(`Updated "${title}".`);
+          } else {
+            const newId = `mov-custom-${Date.now()}`;
+            state.movies.unshift({
+              id: newId,
+              title,
+              genre,
+              rating,
+              duration,
+              ageRating,
+              language,
+              status,
+              popular: rating >= 8.2,
+              featured: false,
+              releaseDate: "2026-02-01",
+              director: "RED CINEMA Selection",
+              cast: "Featured Ensemble",
+              synopsis,
+              posterUrl: posterInput || MoviesModule.getFallbackPoster(newId),
+              backdropUrl: backdropInput || posterInput || MoviesModule.getFallbackPoster(newId),
+              showtimes: showtimes.length ? showtimes : ["15:00", "19:00", "21:30"],
+              trailerUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(title + " trailer")}`
+            });
+            showToast(`Added "${title}" to catalog.`);
+          }
+
+          state.movies = MoviesModule.enforceUniquePosters(state.movies);
+          resetAdminMovieForm();
+          saveState();
+          renderAdminDashboard();
+        });
+
+        document.getElementById("admCancelEditBtn").addEventListener("click", resetAdminMovieForm);
+
+        // Admin Add Hall
+        document.getElementById("adminHallForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const cinemaName = document.getElementById("admHallCinema").value.trim();
+          const hallName = document.getElementById("admHallName").value.trim();
+          const format = document.getElementById("admHallFormat").value.trim();
+
+          const match = state.cinemas.find((c) => c.name.toLowerCase().includes(cinemaName.toLowerCase())) || state.cinemas[0];
+          if (match) {
+            match.hall = `${hallName} — ${format}`;
+            match.screens = Number(match.screens || 6) + 1;
+            match.features = `${format}, ${match.features}`;
+          }
+          e.target.reset();
+          saveState();
+          renderAdminDashboard();
+          showToast(`Updated hall configuration (${hallName}).`);
+        });
+
+        // Admin Seat Override
+        document.getElementById("admApplySeatBtn").addEventListener("click", () => {
+          const rawCode = document.getElementById("admSeatCode").value.trim().toUpperCase();
+          const newState = document.getElementById("admSeatState").value;
+          if (!/^[A-G](10|[1-9])$/.test(rawCode)) {
+            showToast("Enter a valid seat code between A1 and G10.");
+            return;
+          }
+          const sessionKey = SeatsModule.getSessionKey(
+            state.booking.movieId,
+            state.booking.cinemaId,
+            state.booking.date,
+            state.booking.showtime
+          );
+          if (!state.seatOverrides[sessionKey]) {
+            state.seatOverrides[sessionKey] = {};
+          }
+          state.seatOverrides[sessionKey][rawCode] = newState;
+          saveState();
+          renderAdminDashboard();
+          showToast(`Seat ${rawCode} set to ${newState}.`);
+        });
+
+        // TMDB Sync
+        document.getElementById("syncTmdbBtn").addEventListener("click", async () => {
+          const keyVal = document.getElementById("tmdbApiKeyInput").value.trim();
+          state.tmdbApiKey = keyVal;
+          saveState();
+          try {
+            showToast("Syncing live movies from TMDB...");
+            state.movies = await MoviesModule.syncFromTmdb(keyVal, state.movies);
+            state.booking.movieId = state.movies[0].id;
+            saveState();
+            renderAdminDashboard();
+            showToast("TMDB movies & posters synchronized.");
+          } catch (err) {
+            showToast(err.message || "Unable to sync TMDB.");
+          }
+        });
+
+        // Reset Demo Data
+        document.getElementById("adminResetDataBtn").addEventListener("click", () => {
+          state = createInitialState();
+          saveState();
+          updateBookingBadge();
+          renderAdminDashboard();
+          showToast("Default RED CINEMA data restored.");
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("footerYear").textContent = String(new Date().getFullYear());
+        bindEvents();
+        updateBookingBadge();
+        renderHome();
+      });
+    })();
+  </script>
+</body>
+</html>
